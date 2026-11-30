@@ -12,9 +12,9 @@ def test_new_dispatch_evidence_is_bound_to_account_without_extra_broker_calls(mo
     from atlas_ai.learning.observation_checkpoint import account_scope
     rows=[];monkeypatch.setattr(evidence,'_append_row',lambda settings,row:rows.append(row))
     cfg=NS(hfm_login=1,hfm_server='Demo',symbol='XAUUSD',magic_number=123)
-    result=NS(retcode=mt5.TRADE_RETCODE_DONE,price=100.,volume=.01)
+    result=NS(retcode=mt5.TRADE_RETCODE_DONE,price=100.,volume=.01,deal=2)
     send=Mock(return_value=result)
-    evidence.send_observed(send,{'price':100.,'type':mt5.ORDER_TYPE_BUY},cfg,source='entry')
+    evidence.send_observed(send,{'action':mt5.TRADE_ACTION_DEAL,'price':100.,'type':mt5.ORDER_TYPE_BUY},cfg,source='entry')
     assert send.call_count==1 and rows[0]['account_scope']==account_scope(cfg)
 
 
@@ -22,7 +22,7 @@ def test_new_dispatch_evidence_is_bound_to_account_without_extra_broker_calls(mo
     (mt5.ORDER_TYPE_SELL,99.9,10),(mt5.ORDER_TYPE_BUY,99.9,-10)])
 def test_cost_measurement_preserves_request_and_result_identity(monkeypatch,side,price,expected):
     rows=[];monkeypatch.setattr(evidence,"_append_row",lambda settings,row:rows.append(row))
-    request={"type":side,"symbol":"XAUUSD","price":100.,"volume":.01};before=deepcopy(request)
+    request={"action":mt5.TRADE_ACTION_DEAL,"type":side,"symbol":"XAUUSD","price":100.,"volume":.01};before=deepcopy(request)
     result=NS(retcode=mt5.TRADE_RETCODE_DONE,price=price,volume=.01,order=1,deal=2)
     send=Mock(return_value=result)
     assert evidence.send_observed(send,request,NS(),source="entry",strategy="ema_crossover",
@@ -60,6 +60,21 @@ def test_submitted_or_rejected_response_does_not_become_measured_fill(monkeypatc
 
 def test_diagnostic_exit_keeps_its_explicit_evidence_role(monkeypatch):
     rows=[];monkeypatch.setattr(evidence,"_append_row",lambda settings,row:rows.append(row))
-    evidence.send_observed(lambda request:NS(retcode=mt5.TRADE_RETCODE_DONE,price=100,volume=.01),
-        {"price":100,"type":mt5.ORDER_TYPE_SELL,"position":1},NS(),source="intraday_close",diagnostic=True)
+    evidence.send_observed(lambda request:NS(retcode=mt5.TRADE_RETCODE_DONE,price=100,volume=.01,deal=2),
+        {"action":mt5.TRADE_ACTION_DEAL,"price":100,"type":mt5.ORDER_TYPE_SELL,"position":1},NS(),source="intraday_close",diagnostic=True)
     assert rows[0]["diagnostic"] and rows[0]["filled"]
+
+
+@pytest.mark.parametrize('action,volume,deal',[
+    (mt5.TRADE_ACTION_PENDING,.01,2), (mt5.TRADE_ACTION_DEAL,0,2),
+    (mt5.TRADE_ACTION_DEAL,float('nan'),2), (mt5.TRADE_ACTION_DEAL,.01,0),
+])
+def test_done_acknowledgement_without_market_fill_proof_cannot_calibrate_costs(monkeypatch,action,volume,deal):
+    rows=[];monkeypatch.setattr(evidence,'_append_row',lambda settings,row:rows.append(row))
+    result=NS(retcode=mt5.TRADE_RETCODE_DONE,price=100,volume=volume,deal=deal,order=1)
+    send=Mock(return_value=result)
+    request={'action':action,'price':100,'volume':.01,'type':mt5.ORDER_TYPE_BUY}
+    assert evidence.send_observed(send,request,NS(),source='entry') is result
+    send.assert_called_once_with(request)
+    assert rows[0]['filled'] is False
+    assert rows[0]['adverse_fill_difference_bps'] is None

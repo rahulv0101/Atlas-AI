@@ -62,7 +62,11 @@ def detect_domain_candidates(query: str, intents: list[IntentCandidate]) -> list
         "system_command": "command_execution",
         "unknown_operator_query": "general_operator_help",
     }
-    add(DomainCandidate(mapping.get(top_intent, "general_operator_help"), 0.9, f"from_intent:{top_intent}"))
+    # A specific experiment-progress intent must outrank the generic "paper
+    # experiment" tuning keyword; results are evidence, not tuning advice.
+    add(DomainCandidate(mapping.get(top_intent, "general_operator_help"),
+                        0.995 if top_intent == "research_progress" else 0.9,
+                        f"from_intent:{top_intent}"))
 
     if any(p in q for p in ("volatility", "liquidity", "trend", "momentum", "market", "spread", "session quality", "execution friction")):
         add(DomainCandidate("market_knowledge", 0.84, "market_terms"))

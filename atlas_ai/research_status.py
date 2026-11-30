@@ -48,7 +48,7 @@ def load_research_progress(storage, *, now=None):
         acceptance = _read(storage / "acceptance_plan.status.json")
         age = _age(acceptance.get("checked_at"), now)
         result["acceptance"] = {key: acceptance.get(key) for key in
-            ("state", "deadline", "first_stage_cases", "validation_stage_cases", "required_per_stage", "natural_cycle_verified", "natural_cycle_scope", "current_build_cycle_verified", "paper_evidence_error")}
+            ("state", "deadline", "first_stage_cases", "validation_stage_cases", "required_per_stage", "natural_cycle_verified", "natural_cycle_scope", "current_build_cycle_verified", "paper_evidence_error", "paper_qualification")}
         result["acceptance"].update(age_seconds=age, stale=age is None or age > 180)
         result["costs"] = {key: (acceptance.get("execution_costs") or {}).get(key) for key in
                            ("state", "measured_fill_observations", "cost_calibration_ready", "scoped_measured_fill_observations", "unscoped_measured_fill_observations", "scoped_entry_observations", "scoped_exit_observations", "calibration_blockers")}
@@ -313,6 +313,8 @@ def load_research_progress(storage, *, now=None):
             report=_read(directory/'report.json',signed=True)
             if report['protocol_sha256']!=registration['protocol_sha256']:raise ValueError('historical_report_changed')
             value.update(state='completed_research_only',stale=False,historically_qualified=report['historically_qualified'])
+            from atlas_ai.analysis.research_screen_review import explain_screen
+            value['qualification_review']=explain_screen(report)
         result['smc_long_history']=value
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         result['smc_long_history']={'state':'unavailable_or_review_required','stale':True,'broker_eligible':False}
@@ -332,6 +334,12 @@ def research_answer(progress, query, *, voice=False):
             text+=' Historical screens passed: '+str(len(cohort.get('historically_qualified',[])))+'. Full trading-gate parity and an independent edge remain unproven.'
             long=progress.get('smc_long_history') or {}
             if long.get('stale') is False:text+=' Full historical review: '+str(long.get('state','unknown')).replace('_',' ')+'.'
+            for name, review in (long.get('qualification_review') or {}).get('models',{}).items():
+                if not name.startswith('smc_h1_'):continue
+                stage=next((row for row in review.get('failed_stages',[])
+                            if row['period']=='development' and row['cost_lane']=='base' and row['split']=='validation'),None)
+                if stage:
+                    text+=f" {name}: the historical validation slice had {stage['trades']}/30 trades, mean {stage['mean_r']}R and profit factor {stage['profit_factor']} (minimum 1.1)."
         return text
     if 'entry comparison' in q or 'entry forecasts' in q:
         observed=progress.get('entry_forecasts') or {}
@@ -421,10 +429,18 @@ def research_answer(progress, query, *, voice=False):
     if "startup" in q or "reboot" in q:
         startup = progress.get("startup") or {}
         if startup.get("verified") is True:
-            return "A successful Windows sign-in startup was recorded on the current boot after the verification baseline."
+            return "A successful sign-in command was recorded on this boot. This does not verify a fresh reboot of subsequent code changes."
         if startup.get("state") == "pending_reboot":
             return "Startup shortcuts are installed, but the real reboot and Windows sign-in test is still pending. Manual startup does not count as that proof."
         return "Post-reboot startup evidence is unavailable or needs review; I cannot confirm that test passed."
+    if 'paper experiment' in q or 'paper validation' in q:
+        paper=progress.get('acceptance') or {}
+        if paper.get('stale',True):return 'The paper experiment report is unavailable or stale; I cannot confirm its review.'
+        review=paper.get('paper_qualification') or {}
+        if review.get('state')=='completed_stage_failed':
+            return 'The frozen paper experiment failed a completed stage. More samples cannot change that stage; collection continues for analysis. It has no trading authority.'
+        return (f"Paper cases: {paper.get('first_stage_cases',0)}/{paper.get('required_per_stage',30)} and "
+                f"{paper.get('validation_stage_cases',0)}/{paper.get('required_per_stage',30)}. Counts alone do not establish a passing review or trading authority.")
     if any(term in q for term in ("activity", "inactivity", "seven-day", "seven day")):
         if activity.get("stale", True): return "The activity review report is unavailable or stale; I cannot confirm current progress."
         return (f"Activity review: {str(activity.get('state', 'unknown')).replace('_', ' ')}. "

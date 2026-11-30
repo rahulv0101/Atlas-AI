@@ -65,3 +65,19 @@ def test_fresh_successful_logon_on_new_boot_can_be_verified(tmp_path):
 def test_invalid_boot_identity_cannot_prove_a_reboot(tmp_path):
     atomic_json(tmp_path / "startup_verification/baseline.json", {"boot_time": "nan"})
     assert not verify(tmp_path, boot_time=200)["verified"]
+
+
+def test_prepared_release_requires_a_new_boot_and_matching_source(tmp_path,monkeypatch):
+    from atlas_ai import startup_verification as module
+    monkeypatch.setattr(module,'source_reference',lambda:'release-a')
+    atomic_json(tmp_path/'startup_verification/baseline.json',{'boot_time':50})
+    module.prepare_reboot_test(tmp_path,boot_time=100)
+    now=datetime.now(timezone.utc)
+    atomic_json(tmp_path/'atlas_fullstack_startup_result.json',{'health':{'checked_at':now.isoformat(),'overall_result':'SUCCESS'}})
+    record(tmp_path,now,0,at_logon=True,boot_time=100)
+    assert verify(tmp_path,boot_time=100)['state']=='pending_reboot'
+    record(tmp_path,now,0,at_logon=True,boot_time=200)
+    assert verify(tmp_path,boot_time=200)['verified']
+    monkeypatch.setattr(module,'source_reference',lambda:'different-release')
+    record(tmp_path,now,0,at_logon=True,boot_time=200)
+    assert not verify(tmp_path,boot_time=200)['verified']

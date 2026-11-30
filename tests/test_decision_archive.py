@@ -156,3 +156,12 @@ def test_penalty_inputs_are_preserved_for_future_audits_with_redaction(publicati
     ref=archived["saved_state"]["learning_state.json"]
     saved=json.loads(gzip.decompress((folder/"replay_evidence/state_blobs"/(ref["blob_id"]+".json.gz")).read_bytes()))
     assert saved["historical_loss_analysis"]=={"source":"historical_backtest"}
+def test_archive_budget_counts_nested_blobs_and_temporary_files_exactly(tmp_path):
+    from atlas_ai.testing.decision_archive import archive_bytes
+    expected=0
+    for folder in ('records','state_blobs','assets/nested'):
+        target=tmp_path/folder;target.mkdir(parents=True)
+        for i in range(30):
+            raw=b'x'*(i+1);(target/(str(i)+'.gz')).write_bytes(raw);expected+=len(raw)
+    (tmp_path/'.incomplete.tmp').write_bytes(b'pending')
+    assert archive_bytes(tmp_path)==expected+7

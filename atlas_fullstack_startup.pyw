@@ -165,7 +165,17 @@ def _start() -> int:
             return 0 if ok else 1
 
     if _is_core_stack_running():
-        logging.info("Atlas core stack already running. Skipping relaunch.")
+        from atlas_ai.atlas_full_launcher import verify_health
+        from atlas_ai.atomic_files import atomic_json
+        logging.info("Atlas core processes exist; verifying fresh health before reusing them.")
+        health = verify_health(load_atlas_wake_config())
+        atomic_json(ROOT / "storage/atlas_fullstack_startup_result.json", {
+            "core_reused": True, "health": health, "orders_sent": 0,
+            "scope": "Fresh health check of existing services; no relaunch or broker order requested.",
+        })
+        if health.get("overall_result") not in {"SUCCESS", "DEGRADED"}:
+            logging.error("Existing Atlas services failed readiness: %s", health.get("overall_reason", "unknown"))
+            return 1
         _ensure_acceptance_observation()
         _ensure_audio_path()
         return 0

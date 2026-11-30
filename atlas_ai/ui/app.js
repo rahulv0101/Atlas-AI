@@ -1479,7 +1479,7 @@ function renderResearchProgress(status) {
   setText("research-penalties", penalties.stale !== false ? "Current paired-test evidence unavailable" :
     `${String(penalties.state || "unknown").replace(/_/g," ")}; ${(penalties.first_stage || {}).resolved_pairs ?? "unknown"}/30 + ${(penalties.validation_stage || {}).resolved_pairs ?? "unknown"}/30 paired cases; ${penalties.pending_pairs ?? "unknown"} pending. Paper only.`);
   const startup = progress.startup || {};
-  setText("research-startup", startup.verified === true ? "Post-reboot sign-in launch verified" : startup.state === "pending_reboot" ? "Awaiting a real reboot and sign-in test" : "Verification unavailable or needs review");
+  setText("research-startup", startup.verified === true ? "Saved startup receipt verified on this boot" : startup.state === "pending_reboot" ? "Awaiting a real reboot and sign-in test" : "Verification unavailable or needs review");
   const paperStale = paper.stale !== false;
   const count = value => Number.isFinite(value) ? String(value) : "unknown";
   const deadline = value => {
@@ -1490,10 +1490,10 @@ function renderResearchProgress(status) {
   setText("research-state", stale ? "Reports missing or stale — progress needs checking" : "Research progress · profitability unproven");
   setText("research-learning", !learning.model_state ? "Verified model information unavailable" :
     `${learning.stale ? "Last known: " : ""}${count(learning.training_rows)} training examples; historical screening ${learning.historical_review_passed ? "passed" : "not passed"}; fresh paper ${count(learning.first_stage_cases)}/30 + ${count(learning.validation_stage_cases)}/30. No trading authority.`);
-  setText("research-paper", `${paper.paper_evidence_error ? "Collection paused: evidence review required. " : ""}${paper.stale ? "Last known: " : ""}${count(paper.first_stage_cases)}/${count(paper.required_per_stage)} + ${count(paper.validation_stage_cases)}/${count(paper.required_per_stage)}`);
-  setText("research-cycle", paperStale ? "Current verification unavailable" : paper.natural_cycle_verified === true ? "Verified cycle recorded; profitability still unproven" : "Not yet verified");
+  setText("research-paper", `${paper.paper_evidence_error ? "Collection paused: evidence review required. " : ""}${paper.stale ? "Last known: " : ""}${paper.paper_qualification?.state === "completed_stage_failed" ? "Frozen stage failed review; more samples cannot change that stage. " : ""}${count(paper.first_stage_cases)}/${count(paper.required_per_stage)} + ${count(paper.validation_stage_cases)}/${count(paper.required_per_stage)}`);
+  setText("research-cycle", paperStale ? "Current verification unavailable" : paper.current_build_cycle_verified === true ? "Current build cycle verified; profitability unproven" : paper.natural_cycle_verified === true ? "Historical cycle verified; current build pending" : "No qualifying cycle verified");
   setText("research-activity", `${activity.stale ? "Last known: " : ""}${String(activity.state || "unavailable").replace(/_/g, " ")}; ${count(activity.directional_publications)} directional observations, ${count(activity.analysis_eligible_publications)} analysis-eligible. Ends ${deadline(activity.deadline)}.`);
-  setText("research-costs", `${paper.stale ? "Last known: " : ""}${count(costs.measured_fill_observations)} natural fill observations; ${costs.cost_calibration_ready === true ? "calibration evidence available for review" : "calibration incomplete"}`);
+  setText("research-costs", `${paper.stale ? "Last known: " : ""}${count(costs.scoped_measured_fill_observations)} current-account fill observations; ${count(costs.unscoped_measured_fill_observations)} older unscoped; ${costs.cost_calibration_ready === true ? "calibration evidence available for review" : "calibration incomplete"}`);
   const settledForecasts = progress.settled_m5_forecasts || {};
   setText("research-next", settledForecasts.stale === false
     ? `Settled M5 collector: ${String(settledForecasts.state || "unknown").replace(/_/g, " ")}; ${settledForecasts.forecasts ?? 0} fresh candidate sets. Forecasts are not trades or completed validation. No broker authority.`

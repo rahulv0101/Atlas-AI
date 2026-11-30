@@ -1,0 +1,230 @@
+{
+  "checked_at_utc": "2026-11-30T19:25:16.822508+00:00",
+  "scope": "Remaining acceptance gaps reviewed; startup, telemetry, reporting and answer-routing defects repaired. No strategy/risk/execution policy changed.",
+  "software_repairs": [
+    "Existing processes no longer suffice for successful startup: reuse now requires fresh health and saves fresh receipt evidence.",
+    "Reboot verification is prepared against the current boot and Python source fingerprint; same-boot command success cannot pass it.",
+    "Cost recorder requires a market-deal action, positive fill price/quantity and a positive deal identifier before labelling a fill. Requests/results and send count remain unchanged.",
+    "Dashboard distinguishes failed frozen stages, historical vs current-build cycles, and current-account vs unscoped fill evidence.",
+    "Failed paper-result questions use the shared research evidence path for typed and voice input, instead of generic tuning advice.",
+    "Exact archive byte accounting uses directory metadata and preserves the original hard budget; measured current inventory time 0.274 seconds.",
+    "Signed SMC historical results now expose failed criteria and replay-bar funnel counts without changing model verdicts or approval."
+  ],
+  "paper_experiment": {
+    "run": "frozen_20261110",
+    "saved_stages": {
+      "first": {
+        "stats": {
+          "trades": 30,
+          "days": 11,
+          "wins": 14,
+          "losses": 16,
+          "mean_r": -0.059125414524888856,
+          "profit_factor": 0.7285241811246135,
+          "max_drawdown_r": 2.345745678491371
+        },
+        "passed": false
+      },
+      "validation": {
+        "stats": {
+          "trades": 17,
+          "days": 5,
+          "wins": 9,
+          "losses": 8,
+          "mean_r": -0.03291190768742558,
+          "profit_factor": 0.8634258694864064,
+          "max_drawdown_r": 1.9750095831214474
+        },
+        "passed": false
+      }
+    },
+    "qualification": "completed_stage_failed",
+    "conclusion": "The completed first stage failed. Finishing the remaining validation cases cannot make this unchanged two-stage experiment qualify. Collection continues for analysis; not broker eligibility."
+  },
+  "smc_qualification": {
+    "historically_qualified": [],
+    "source_report": "storage\\smc_h1_full_history_20261127\\report.json",
+    "source_report_sha256": "25b280683664ac6f0a744fd17432bbc0ca1a273246672d1e72c48ee59fd77467",
+    "scope": "Selected validation slices below; full bar funnel and all split failures remain in the saved source report and local qualification-failure review.",
+    "h1_models": {
+      "smc_h1_event_retest_v6": {
+        "validation_slices": [
+          {
+            "period": "development",
+            "cost_lane": "base",
+            "split": "validation",
+            "trades": 1,
+            "days": 1,
+            "mean_r": -0.10111077407519588,
+            "profit_factor": 0.0,
+            "max_drawdown_r": 0.10111077407519588,
+            "reasons": [
+              "fewer_than_30_trades",
+              "fewer_than_2_trading_days",
+              "positive_mean_net_r_not_demonstrated",
+              "profit_factor_1_1_not_demonstrated"
+            ]
+          },
+          {
+            "period": "development",
+            "cost_lane": "stress",
+            "split": "validation",
+            "trades": 1,
+            "days": 1,
+            "mean_r": -0.1163005353516752,
+            "profit_factor": 0.0,
+            "max_drawdown_r": 0.1163005353516752,
+            "reasons": [
+              "fewer_than_30_trades",
+              "fewer_than_2_trading_days",
+              "positive_mean_net_r_not_demonstrated",
+              "profit_factor_1_1_not_demonstrated"
+            ]
+          }
+        ],
+        "base_candidate_ready_bars": 18
+      },
+      "smc_h1_sweep_reclaim_v6": {
+        "validation_slices": [
+          {
+            "period": "development",
+            "cost_lane": "base",
+            "split": "validation",
+            "trades": 23,
+            "days": 15,
+            "mean_r": -0.24748796466223413,
+            "profit_factor": 0.4909671839919376,
+            "max_drawdown_r": 7.486271065665988,
+            "reasons": [
+              "fewer_than_30_trades",
+              "positive_mean_net_r_not_demonstrated",
+              "profit_factor_1_1_not_demonstrated",
+              "drawdown_within_6r_not_demonstrated"
+            ]
+          },
+          {
+            "period": "development",
+            "cost_lane": "stress",
+            "split": "validation",
+            "trades": 22,
+            "days": 15,
+            "mean_r": -0.33377113975207523,
+            "profit_factor": 0.3782945492715844,
+            "max_drawdown_r": 8.946778902870266,
+            "reasons": [
+              "fewer_than_30_trades",
+              "positive_mean_net_r_not_demonstrated",
+              "profit_factor_1_1_not_demonstrated",
+              "drawdown_within_6r_not_demonstrated"
+            ]
+          }
+        ],
+        "base_candidate_ready_bars": 124
+      }
+    }
+  },
+  "crash_review": {
+    "instrumented_failure_mechanism": "Earlier controlled reproduction isolated asynchronous faulthandler timer stack-walking under Python thread/frame churn. Safe audit runner avoids this trigger and retains ordinary fatal tracing.",
+    "reproduction": {
+      "python": "3.12.2",
+      "timer_failures": 3,
+      "timer_children": 3,
+      "safe_controls_passed": 6
+    },
+    "retained_windows_query": {
+      "scope": "Latest 200 Application Error 1000 events since 2026-11-04; named Python records only. Intentional probe children suppressed OS error reporting.",
+      "matching_python_events": 5,
+      "latest_matching_event_utc": "2026-11-09T16:40:22.1199264Z"
+    },
+    "upstream_references": [
+      "https://github.com/python/cpython/issues/116008",
+      "https://github.com/python/cpython/issues/131580"
+    ],
+    "remaining_uncertainty": "Not every historical native fault is conclusively attributed. No interpreter or dependency upgrade, or intentional crashing probe, was run in this follow-up."
+  },
+  "live_checks": {
+    "decision_contract": {
+      "verified": true,
+      "decision_id": "8e53a27ba2d14984af704ce712f75734",
+      "errors": [],
+      "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+    },
+    "cross_api_and_journal": {
+      "verified": true,
+      "decision_id": "7f33a71e9c414a74acbf6fa6b305c8c3",
+      "checked_at_utc": "2026-11-30T19:21:01.163945+00:00",
+      "errors": []
+    },
+    "costs": {
+      "state": "collecting",
+      "measured_fill_observations": 2,
+      "cost_calibration_ready": false,
+      "scoped_measured_fill_observations": 0,
+      "unscoped_measured_fill_observations": 2,
+      "scoped_entry_observations": 0,
+      "scoped_exit_observations": 0,
+      "calibration_blockers": [
+        "Representative account-scoped entry and exit samples are required.",
+        "Broker fees and complete lifecycle attribution require independent reconciliation.",
+        "Native stop/target exits may have no dispatch quote; missing exit costs must remain unknown.",
+        "A reviewed cost profile is required before any use in a new frozen validation."
+      ]
+    },
+    "natural_lifecycle": {
+      "historical_protected_cycles": 1,
+      "current_build_verified": false,
+      "new_models_verified": false
+    },
+    "research_cohort": {
+      "smc_event_retest_v5": {
+        "state": "collecting_paper",
+        "paper_trades": 0
+      },
+      "smc_sweep_reclaim_v5": {
+        "state": "collecting_paper",
+        "paper_trades": 1
+      },
+      "smc_h1_event_retest_v6": {
+        "state": "collecting_paper",
+        "paper_trades": 0
+      },
+      "smc_h1_sweep_reclaim_v6": {
+        "state": "collecting_paper",
+        "paper_trades": 0
+      }
+    }
+  },
+  "tests": {
+    "isolated_execution_startup_evidence": {
+      "tests": 130,
+      "failures": 0
+    },
+    "isolated_brain_relevance_voice_ui": {
+      "tests": 86,
+      "failures": 0
+    },
+    "final_targeted_research_startup_costs": {
+      "passed": 74
+    },
+    "archive_and_supervision": {
+      "passed": 39
+    },
+    "final_reboot_and_ui": {
+      "passed": 37
+    },
+    "note": "Groups overlap; no summed unique count claimed."
+  },
+  "reboot_test": {
+    "state": "prepared_pending_user_timing_approval",
+    "source_sha256": "8da70f2dce4e2d175546b09ed2e986e27f1373f4f4f991438c77ae4c490a76b6",
+    "baseline_boot_time": 1796062767.5,
+    "scope": "A new boot, successful fresh health receipt and matching prepared source are required. No reboot has been requested yet."
+  },
+  "still_requires_market_evidence": [
+    "A strategy that passes the unchanged qualification criteria on independent data.",
+    "A naturally selected current-build trade with protection and balanced exit.",
+    "Representative current-account entry/exit cost observations and review."
+  ],
+  "broker_eligible_from_this_review": false,
+  "orders_sent_by_review": 0
+}

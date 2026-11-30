@@ -33,6 +33,27 @@ def test_logon_task_uses_normal_cpu_io_and_memory_priority():
     assert '-LogonType Interactive' in script
 
 
+@pytest.mark.parametrize('result,expected',[('SUCCESS',0),('FAILED',1)])
+def test_existing_processes_require_fresh_health_and_publish_receipt_input(launcher,tmp_path,monkeypatch,result,expected):
+    import json
+    from unittest.mock import Mock
+    (tmp_path/'.venv/Scripts').mkdir(parents=True);(tmp_path/'.venv/Scripts/python.exe').touch()
+    monkeypatch.setattr(launcher,'ROOT',tmp_path);monkeypatch.setattr(launcher,'VENV_ROOT',tmp_path/'.venv')
+    monkeypatch.setattr(launcher,'_is_core_stack_running',lambda:True)
+    health={'overall_result':result,'checked_at':'2026-11-30T19:00:00+00:00','overall_reason':'test'}
+    check=Mock(return_value=health);monkeypatch.setattr('atlas_ai.atlas_full_launcher.verify_health',check)
+    monkeypatch.setattr(launcher,'load_atlas_wake_config',lambda:object())
+    observe=Mock();monkeypatch.setattr(launcher,'_ensure_acceptance_observation',observe)
+    monkeypatch.setattr(launcher,'_ensure_audio_path',Mock())
+    forbidden=Mock(side_effect=AssertionError('No relaunch or shutdown while reusing existing services'))
+    monkeypatch.setattr(launcher,'run_full_launch',forbidden)
+    assert launcher._start()==expected
+    check.assert_called_once();forbidden.assert_not_called()
+    saved=json.loads((tmp_path/'storage/atlas_fullstack_startup_result.json').read_text())
+    assert saved['core_reused'] and saved['health']==health and saved['orders_sent']==0
+    assert observe.call_count==(1 if expected==0 else 0)
+
+
 @pytest.fixture
 def launcher(monkeypatch):
     import os

@@ -165,6 +165,22 @@ def publish_blob(path,raw):
     replace_with_retry(temporary,path)
 
 
+def archive_bytes(folder):
+    """Count the exact archive size using cached directory-entry metadata.
+
+    On Windows, separate Path.is_file()/stat() calls for every blob cause
+    needless filesystem probes. Keep the same hard byte budget and include
+    all files, including temporary files, without walking directory symlinks.
+    """
+    total=0;pending=[folder]
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                if entry.is_dir(follow_symlinks=False):pending.append(entry.path)
+                elif entry.is_file():total+=entry.stat().st_size
+    return total
+
+
 def capture(storage,now,*,secrets=(),budget_bytes=1024**3):
     storage=Path(storage);folder=storage/"replay_evidence";folder.mkdir(parents=True,exist_ok=True)
     with observation_lock(folder/"archive.lock"):
@@ -208,7 +224,7 @@ def capture(storage,now,*,secrets=(),budget_bytes=1024**3):
             parsed=datetime.fromisoformat(str(status.get("updated_at","")).replace("Z","+00:00"))
             if parsed.tzinfo is not None:stamp=parsed.astimezone(timezone.utc)
         except ValueError:pass
-        occupied=sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
+        occupied=archive_bytes(folder)
         remaining=budget_bytes-occupied-sum(len(blob) for blob in new_blobs.values())-1024**2
         image,image_blobs=observed_image(storage,status,folder,remaining)
         new_blobs.update(image_blobs)

@@ -130,7 +130,7 @@ def check_relevance(*, query: str, domain: str, answer: str) -> RelevanceCheckRe
             "tuning comparison",
         )
     )
-    if tuning_query and not any(
+    if tuning_query and domain != "research_progress" and not any(
         p in a
         for p in (
             "recommended paper-mode tuning:",

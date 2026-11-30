@@ -153,6 +153,8 @@ def tick(plan,state,now,*,is_busy=busy,start_worker=spawn,backend_ready=None):
     natural_ready=(natural.get("state")=="verified" and bool(natural.get("verified_end_to_end_cycles"))
         and natural.get("manual_and_forced_tests_count_as_acceptance") is False)
     needed=int(m["minimum_cases_per_stage"])
+    from atlas_ai.analysis.research_screen_review import paper_qualification
+    paper_review=paper_qualification(paper,needed)
     completed=len(outcomes);paper_done=completed>=2*needed
     if backend_ready is None:
         rows=atlas_mode_processes("live",project_root=plan["project_root"])
@@ -169,6 +171,7 @@ def tick(plan,state,now,*,is_busy=busy,start_worker=spawn,backend_ready=None):
     result={"checked_at":now.isoformat(),"deadline":plan["deadline"],"minimum_possible_trading_days":minimum_trading_days(m),
         "first_stage_cases":min(needed,completed),"validation_stage_cases":min(needed,max(0,completed-needed)),
         "required_per_stage":needed,"paper_review_ready":paper.get("research_review_ready") is True,
+        "paper_qualification":paper_review,
         "natural_cycle_verified":natural_ready,"natural_cycles":natural.get("verified_end_to_end_cycles",[]),
         "natural_cycle_scope":"Account-scoped historical protected cycles. This does not establish the current build or a new model's lifecycle.",
         "current_build_cycle_verified":False,

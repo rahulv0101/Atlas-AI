@@ -175,10 +175,39 @@ def test_real_dashboard_renderer_explains_failed_and_stale_evidence(reports):
     rendered = json.loads(result.stdout)
     assert "historical screening not passed" in rendered["research-learning"]
     assert "2/30 + 0/30" in rendered["research-paper"]
-    assert "Not yet verified" == rendered["research-cycle"]
+    assert "No qualifying cycle verified" == rendered["research-cycle"]
     script += "\nrenderResearchProgress({});console.log(JSON.stringify(output));"
     rendered = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout.splitlines()[-1])
     assert "missing or stale" in rendered["research-state"] and "unavailable" in rendered["research-cycle"]
+
+
+def test_dashboard_separates_failed_stage_historical_cycle_and_unscoped_costs(reports):
+    node=shutil.which('node')
+    if not node:pytest.skip('Node required for frontend execution')
+    folder,_,now=reports
+    progress=load_research_progress(folder,now=now)
+    progress['acceptance'].update(paper_qualification={'state':'completed_stage_failed'},
+        natural_cycle_verified=True,current_build_cycle_verified=False)
+    progress['costs'].update(measured_fill_observations=2,scoped_measured_fill_observations=0,unscoped_measured_fill_observations=2)
+    source=(Path(__file__).resolve().parents[1]/'atlas_ai/ui/app.js').read_text(encoding='utf-8')
+    renderer=source[source.index('function renderResearchProgress('):source.index('function renderLearningLoop(')]
+    script='const output={};function setText(id,text){output[id]=text;}\n'+renderer
+    script+='\nrenderResearchProgress('+json.dumps({'research_progress':progress})+');console.log(JSON.stringify(output));'
+    rendered=json.loads(subprocess.run([node,'-e',script],capture_output=True,text=True,check=True).stdout)
+    assert 'Frozen stage failed review' in rendered['research-paper']
+    assert rendered['research-cycle']=='Historical cycle verified; current build pending'
+    assert '0 current-account fill observations; 2 older unscoped' in rendered['research-costs']
+
+
+def test_failed_paper_stage_answer_does_not_promise_more_samples_will_qualify():
+    progress={'acceptance':{'stale':False,'paper_qualification':{'state':'completed_stage_failed'}}}
+    engine=AnswerEngine()
+    context={'status':{'message':'UNRELATED_TRADE_BLOCKER'},'runtime':{'research_progress':progress}}
+    for mode in ['standard','voice']:
+        answer=engine.answer('Why did the paper experiment fail?',context,mode=mode)
+        assert answer.selected_domain=='research_progress' and answer.relevance_passed
+        assert 'More samples cannot change' in answer.text and 'no trading authority' in answer.text
+        assert 'UNRELATED_TRADE_BLOCKER' not in answer.text
 
 
 def test_penalty_progress_uses_shared_evidence_and_never_claims_trade_approval(reports):

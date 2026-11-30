@@ -133,7 +133,7 @@
     "current_build_natural_broker_lifecycle_verified": false,
     "execution_cost_calibration_ready": false,
     "legacy_research_lanes": "Earlier revised-history/settings-mismatch lanes remain quarantined; no source evidence fabricated or reset.",
-    "prior_native_crash": "Root cause remains unknown; not claimed solved by these operational repairs.",
+    "prior_native_crash": "Follow-up verified a previously reproduced and mitigated instrumented audit-crash mechanism. Universal attribution of all historical faults remains unproven; see ACCEPTANCE_FOLLOWUP_20261130.json.",
     "profitability": "Not established. No guarantee of daily trades or profit."
   }
 }
