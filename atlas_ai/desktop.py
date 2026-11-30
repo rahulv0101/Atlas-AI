@@ -88,6 +88,14 @@ def classify_ui_startup_failure(
     exc_type = str(exception_type or "").strip()
     combined = " ".join([stage_text, err, exc_type, str(traceback_text or "")]).lower()
 
+    if stage_text == "desktop_loop_stability_timeout":
+        return {
+            "code": "desktop_window_startup_timeout",
+            "category": "timing",
+            "operator_cause": "The dashboard server is reachable, but the native window has not finished opening.",
+            "operator_action": "Use the browser fallback while the desktop window starts; inspect native-window startup latency.",
+        }
+
     startup_progress_stages = {
         "bootstrap",
         "ui_server_ready",
@@ -270,11 +278,11 @@ def launch_desktop_ui(
         failure_threshold = max(1, int(failure_threshold_raw))
     except Exception:
         failure_threshold = 2
-    stability_timeout_raw = str(os.getenv("ATLAS_UI_DESKTOP_STABILITY_TIMEOUT_SECONDS", "4")).strip()
+    stability_timeout_raw = str(os.getenv("ATLAS_UI_DESKTOP_STABILITY_TIMEOUT_SECONDS", "30")).strip()
     try:
-        stability_timeout_seconds = max(2.0, min(15.0, float(stability_timeout_raw)))
+        stability_timeout_seconds = max(2.0, min(120.0, float(stability_timeout_raw)))
     except Exception:
-        stability_timeout_seconds = 4.0
+        stability_timeout_seconds = 30.0
     safe_native_window_default = os.name == "nt"
     safe_native_window = str(
         os.getenv("ATLAS_UI_DESKTOP_SAFE_NATIVE_WINDOW", "true" if safe_native_window_default else "false")
@@ -289,6 +297,13 @@ def launch_desktop_ui(
     pywebview_error_times: list[float] = []
     native_lifecycle_entries: list[dict] = []
     wrapper_exit_reason = {"value": ""}
+
+    def _persist_ui_fields(flags: dict, names: tuple[str, ...]) -> None:
+        changes = {name: flags[name] for name in names if name in flags}
+        if hasattr(store, "update_runtime_flags"):
+            store.update_runtime_flags(lambda current: {**current, **changes})
+        else:
+            store.save_runtime_flags(flags)
 
     def _detect_recent_desktop_instability() -> dict | None:
         try:
@@ -398,7 +413,7 @@ def launch_desktop_ui(
         )
         try:
             flags["ui_desktop_native_lifecycle"] = existing
-            store.save_runtime_flags(flags)
+            _persist_ui_fields(flags, ("ui_desktop_native_lifecycle",))
         except Exception:
             pass
         with contextlib.suppress(Exception):
@@ -519,7 +534,7 @@ def launch_desktop_ui(
                     "last_success_at": ts,
                     "updated_at": ts,
                 }
-            store.save_runtime_flags(flags)
+            _persist_ui_fields(flags, ("ui_desktop_window", "desktop_host_stability"))
             store.log_event(
                 "system" if bool(ok) else "error",
                 "Desktop UI startup state updated.",

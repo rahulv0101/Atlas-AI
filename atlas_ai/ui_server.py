@@ -393,6 +393,15 @@ def _reconcile_desktop_window_state(payload: dict, store: KnowledgeStore | None 
     discovered_pid = _discover_ui_wrapper_pid()
     if discovered_pid > 0:
         desktop_window["wrapper_pid"] = discovered_pid
+        # Finding a process does not prove that its new window opened. Never
+        # transfer the previous wrapper's success to a different generation.
+        was_ready = bool(desktop_window.get("ready") or desktop_window.get("desktop_window_ready"))
+        desktop_window.update({"ok": False, "ready": False, "desktop_window_ready": False,
+                               "desktop_shell_healthy": False, "desktop_ui_available": False})
+        if was_ready:
+            desktop_window["stage"] = "wrapper_discovered_waiting_for_window"
+        if desktop_window.get("frontend_mode") == "desktop":
+            desktop_window["frontend_mode"] = "desktop_starting"
         evidence = dict(desktop_window.get("failure_evidence", {}) or {})
         evidence["wrapper_pid_reconciled_from_process_scan"] = discovered_pid
         desktop_window["failure_evidence"] = evidence
@@ -400,8 +409,11 @@ def _reconcile_desktop_window_state(payload: dict, store: KnowledgeStore | None 
     if current_wrapper_pid > 0:
         desktop_window["wrapper_pid"] = 0
         if bool(desktop_window.get("frontend_mode", "") == "desktop"):
+            desktop_window["ok"] = False
             desktop_window["ready"] = False
             desktop_window["desktop_window_ready"] = False
+            desktop_window["desktop_shell_healthy"] = False
+            desktop_window["desktop_ui_available"] = False
         evidence = dict(desktop_window.get("failure_evidence", {}) or {})
         evidence["stale_wrapper_pid_cleared"] = current_wrapper_pid
         desktop_window["failure_evidence"] = evidence
@@ -2897,6 +2909,25 @@ def create_ui_app(
     @app.get("/api/health")
     def health():
         return jsonify({"ok": True, "service": "atlas-ui", "ts": datetime.now(timezone.utc).isoformat()})
+
+    @app.get("/api/startup")
+    def startup_status():
+        # Startup probes must not rebuild research, reasoning or journal views.
+        # This reports presentation/runtime facts, never trade permission.
+        payload = dict(source.load_status() or {})
+        flags = dict(source.load_runtime_flags() or {})
+        window = _reconcile_desktop_window_state(dict(flags.get("ui_desktop_window", {}) or {}), store)
+        return jsonify({
+            "service": "atlas-ui", "schema": "atlas_ui_startup_v1",
+            "updated_at": payload.get("updated_at"),
+            "execute_trades": bool(payload.get("execute_trades", flags.get("execute_trades", False))),
+            "comparison_active": bool(payload.get("comparison_active", source.read_only)),
+            "comparison_run_id": payload.get("comparison_run_id", ""),
+            "system_health": {"paper_mode_confirmed": bool(dict(payload.get("system_health", {}) or {}).get("paper_mode_confirmed", False))},
+            "ui_desktop_window": window,
+            "ui_desktop_window_ready": bool(window.get("ready", False)),
+            "backend_heartbeat": store.load_heartbeat(),
+        })
 
     @app.get("/api/status")
     def status():

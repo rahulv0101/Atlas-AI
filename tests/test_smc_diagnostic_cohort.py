@@ -47,6 +47,30 @@ def test_source_or_authority_changes_fail_closed(tmp_path):
     with pytest.raises(ValueError,match='diagnostic_boundary_changed'):tool.validate_registry(path,tmp_path)
 
 
+def test_file_lock_can_resume_but_corruption_stays_suspended():
+    access=tool.observation_failure(PermissionError('temporary reader lock'))
+    corrupt=tool.observation_failure(ValueError('checkpoint_signature_changed'))
+    assert access['state']=='waiting_for_evidence_file_access'
+    assert corrupt['state']=='blocked_review_required'
+    prior={'models':{'legacy_file_lock':{'state':'blocked_review_required','error':'PermissionError'},
+                     'access':access,'corrupt':corrupt}}
+    assert tool.suspended_models(prior)=={'corrupt':corrupt}
+
+
+def test_summary_lock_retries_same_result_without_repeating_model_once(tmp_path,monkeypatch):
+    payload={'models':{'h1':{'paper_trades':3}},'orders_sent':0}
+    writes=[]
+    def write(path,value):
+        writes.append(value)
+        if len(writes)==1:raise PermissionError('locked')
+        path.write_text(json.dumps(value))
+    waits=[];monkeypatch.setattr(tool.time,'sleep',lambda seconds:waits.append(seconds))
+    tool.publish_summary(tmp_path/'summary.json',payload,datetime.now(timezone.utc)+timedelta(minutes=1),write)
+    assert len(writes)==2 and all(value is payload for value in writes)
+    assert waits==[5]
+    assert json.loads((tmp_path/'summary.json').read_text())==payload
+
+
 def test_new_strategy_answers_separate_paper_from_broker_trades():
     from atlas_ai.research_status import research_answer
     p={'h1_smc_diagnostics':{'stale':False,'models':{'h1_event':{'paper_trades':2}},'historically_qualified':[]}}

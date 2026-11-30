@@ -8,6 +8,7 @@ from datetime import datetime,timedelta,timezone
 import argparse
 import hashlib
 import json
+import logging
 import math
 import os
 from pathlib import Path
@@ -254,6 +255,27 @@ def checked_tick(plan,state,now):
                 'error':type(exc).__name__,'reason':str(exc),'broker_eligible':False,'orders_sent':0}
 
 
+def publish_tick(state_path, report, state, result, *, watch, deadline):
+    """Retry Windows publication locks without rerunning collector actions.
+
+    Keep this exact tick's state in memory until both publications succeed.
+    A temporary reader/antivirus lock must not kill unattended observation or
+    cause a repeat launch from an older saved restart counter.
+    """
+    while True:
+        try:
+            atomic_json(state_path, state)
+            atomic_json(report, result)
+            return
+        except PermissionError:
+            if not watch or datetime.now(timezone.utc) >= deadline:
+                raise
+            logging.getLogger(__name__).warning(
+                "Observation publication is temporarily locked; retrying the same tick in five seconds."
+            )
+            time.sleep(5)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("init","once","watch"))
     p.add_argument("--plan",type=Path,required=True);p.add_argument("--paper-run",type=Path);p.add_argument("--journal",type=Path)
@@ -268,7 +290,7 @@ def main():
             if digest(a.plan)!=a.plan.with_suffix(".sha256").read_text().strip():raise ValueError("acceptance_plan_changed")
             plan=read(a.plan);state=read(state_path,{})
             result=checked_tick(plan,state,datetime.now(timezone.utc))
-            atomic_json(state_path,state);atomic_json(report,result)
+            publish_tick(state_path,report,state,result,watch=a.mode=="watch",deadline=datetime.fromisoformat(plan['deadline']))
             if a.mode=="once" or result["state"] in {"window_completed","blocked_evidence_review_required"}:return
             time.sleep(60)
 

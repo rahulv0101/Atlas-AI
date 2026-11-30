@@ -41,6 +41,35 @@ def fixture(tmp_path,monkeypatch):
 def now():return datetime(2026,11,11,10,tzinfo=timezone.utc)
 
 
+def test_publication_lock_retries_same_tick_without_losing_restart_state(tmp_path, monkeypatch):
+    state_path=tmp_path/'state.json'; report=tmp_path/'report.json'
+    state={'starts':{'paper':[123]}}; result={'state':'collecting','orders_sent':0}
+    real=module.atomic_json; attempts=[]; sleeps=[]
+    def locked_once(path, data):
+        attempts.append((path, data))
+        if path==report and sum(p==report for p,_ in attempts)==1:
+            raise PermissionError('temporary reader lock')
+        real(path,data)
+    monkeypatch.setattr(module,'atomic_json',locked_once)
+    monkeypatch.setattr(module.time,'sleep',lambda seconds:sleeps.append(seconds))
+    module.publish_tick(state_path,report,state,result,watch=True,
+                        deadline=datetime.now(timezone.utc)+timedelta(minutes=1))
+    assert json.loads(state_path.read_text())==state
+    assert json.loads(report.read_text())==result
+    assert [p for p,_ in attempts]==[state_path,report,state_path,report]
+    assert all(data is state if path==state_path else data is result for path,data in attempts)
+    assert sleeps==[5]
+
+
+@pytest.mark.parametrize('watch,expired',[(False,False),(True,True)])
+def test_publication_lock_does_not_extend_deadline_or_hide_once_failure(tmp_path,monkeypatch,watch,expired):
+    monkeypatch.setattr(module,'atomic_json',Mock(side_effect=PermissionError('locked')))
+    monkeypatch.setattr(module.time,'sleep',Mock(side_effect=AssertionError('no retry allowed')))
+    deadline=datetime.now(timezone.utc)+timedelta(minutes=-1 if expired else 1)
+    with pytest.raises(PermissionError):
+        module.publish_tick(tmp_path/'state.json',tmp_path/'report.json',{}, {},watch=watch,deadline=deadline)
+
+
 def test_shared_file_read_retries_without_resetting_evidence(tmp_path, monkeypatch):
     path=tmp_path/'status.json';path.write_text('{"state":"saved"}')
     original=module.Path.read_text

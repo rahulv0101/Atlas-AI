@@ -25,6 +25,14 @@ def test_missing_environment_is_reported_instead_of_installing_broken_shortcut(t
     with pytest.raises(FileNotFoundError): shortcut_script(tmp_path)
 
 
+def test_logon_task_uses_normal_cpu_io_and_memory_priority():
+    from tools.install_atlas_startup import logon_task_script
+    script=logon_task_script()
+    assert '-Priority 4 ' in script
+    assert '-RunLevel Limited' in script
+    assert '-LogonType Interactive' in script
+
+
 @pytest.fixture
 def launcher(monkeypatch):
     import os

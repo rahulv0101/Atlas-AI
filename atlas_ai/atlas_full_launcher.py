@@ -504,7 +504,8 @@ def _wait_for_frontend(config: AtlasWakeConfig) -> ComponentSummary:
 
 
 def _desktop_ready_from_status(config: AtlasWakeConfig) -> tuple[bool, str]:
-    payload = fetch_json(config.status_url, timeout=2.0) or {}
+    from atlas_ai.atlas_process_guard import frontend_api_status
+    payload = frontend_api_status(config) or {}
     window = dict(payload.get("ui_desktop_window", {}) or {})
     desktop_ready = bool(window.get("desktop_window_ready", payload.get("ui_desktop_window_ready", False)))
     frontend_mode = str(window.get("frontend_mode", "") or "")

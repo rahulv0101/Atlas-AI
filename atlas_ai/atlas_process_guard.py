@@ -250,6 +250,10 @@ def fetch_json(url: str, timeout: float = 2.0) -> dict[str, Any] | None:
 
 
 def frontend_api_status(config: AtlasWakeConfig) -> dict[str, Any] | None:
+    if str(getattr(config, "launch_profile", "paper_compare")).strip().lower() == "guarded_demo":
+        startup = fetch_json(f"{config.api_base_url}/api/startup", timeout=2.0)
+        if startup and startup.get("schema") == "atlas_ui_startup_v1":
+            return {**startup, "_health_probe_source": "startup"}
     compact_url = f"{config.api_base_url}/api/status/compact"
     compact = fetch_json(compact_url, timeout=2.0)
     if compact:

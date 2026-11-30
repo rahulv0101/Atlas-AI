@@ -15,7 +15,7 @@ from threading import Lock
 from typing import Any, Callable
 
 from atlas_ai.atomic_files import replace_with_retry
-from atlas_ai.memory.jsonl_tail import read_jsonl_tail
+from atlas_ai.memory.jsonl_tail import JsonlTailCache
 from atlas_ai.learning.evidence_provenance import exclude_manual_tests
 
 from atlas_ai.learning.missed_entry_audit import (
@@ -67,6 +67,7 @@ class KnowledgeStore:
         self._events_cache_key: tuple[int, int] | None = None
         self._events_cache_offset = 0
         self._events_cache: list[dict[str, Any]] = []
+        self._event_tails = JsonlTailCache()
 
     def _write_json_atomic(self, target: Path, payload: dict[str, Any]) -> None:
         tmp_fd, tmp_name = tempfile.mkstemp(
@@ -330,7 +331,7 @@ class KnowledgeStore:
                 self._events_cache = []
 
     def tail_events(self, limit: int = 80, event_type: str | None = None) -> list[dict[str, Any]]:
-        return read_jsonl_tail(self.events_file, limit, event_type_filter=event_type)
+        return self._event_tails.read(self.events_file, limit, event_type)
 
     def _load_events_cache(self) -> list[dict[str, Any]]:
         if not self.events_file.exists():

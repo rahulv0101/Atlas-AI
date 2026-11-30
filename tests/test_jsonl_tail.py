@@ -6,6 +6,7 @@ from pathlib import Path
 
 from atlas_ai.memory.jsonl_tail import read_jsonl_tail
 from atlas_ai.memory.knowledge_store import KnowledgeStore
+from atlas_ai.memory.jsonl_tail import JsonlTailCache
 
 
 def _append(path: Path, rows: list[object]) -> None:
@@ -98,3 +99,54 @@ def test_knowledge_store_tail_events_uses_shared_reader(tmp_path: Path, monkeypa
     monkeypatch.setattr(store, "load_events", fail_load_events)
     rows = store.tail_events(1, event_type="decision")
     assert [row["message"] for row in rows] == ["two"]
+
+
+def test_tail_cache_reuses_sparse_history_and_reads_appends(tmp_path, monkeypatch):
+    import atlas_ai.memory.jsonl_tail as module
+    path = tmp_path / "events.jsonl"
+    _append(path, [{"type": "target", "id": 1, "meta": {"nested": True}}, {"type": "noise", "id": 2}])
+    cache = JsonlTailCache()
+    first = cache.read(path, 5000, "target")
+    first[0]["meta"]["nested"] = False
+    def no_rescan(*args, **kwargs):
+        raise AssertionError("unchanged/append-only journals must not rescan old history")
+    monkeypatch.setattr(module, "read_jsonl_tail", no_rescan)
+    assert cache.read(path, 5, "target")[0]["meta"]["nested"] is True
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write('not-json\n' + json.dumps({"type": "TARGET", "id": 3}) + '\n')
+    assert [row["id"] for row in cache.read(path, 5000, "target")] == [1, 3]
+
+
+def test_tail_cache_invalidates_rewrites_rotation_and_partial_lines(tmp_path):
+    path = tmp_path / "events.jsonl"
+    cache = JsonlTailCache()
+    _append(path, [{"id": 1}, {"id": 2}])
+    assert cache.read(path, 2) == read_jsonl_tail(path, 2)
+    _append(path, [{"id": 3}, {"id": 4}])
+    assert cache.read(path, 2) == read_jsonl_tail(path, 2)
+    path.write_text('{"id": 5}', encoding="utf-8")
+    assert cache.read(path, 2) == [{"id": 5}]
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write('\n{"id": 6}\n{"id":')
+    assert cache.read(path, 2) == [{"id": 5}, {"id": 6}]
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(' 7}\n')
+    assert cache.read(path, 2) == [{"id": 6}, {"id": 7}]
+    path.rename(tmp_path / "old.jsonl")
+    _append(path, [{"id": 8}])
+    assert cache.read(path, 2) == [{"id": 8}]
+    path.unlink()
+    assert cache.read(path, 2) == []
+
+
+def test_tail_cache_larger_limit_preserves_history_and_snapshot_boundary(tmp_path):
+    path = tmp_path / "events.jsonl"
+    _append(path, [{"id": i} for i in range(10)])
+    cache = JsonlTailCache()
+    assert len(cache.read(path, 2)) == 2
+    assert cache.read(path, 8) == read_jsonl_tail(path, 8)
+    size = path.stat().st_size
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write('{"id": 10}\n')
+    assert [row['id'] for row in read_jsonl_tail(path, 2, end_offset=size)] == [8, 9]
+    assert cache.read(path, 8) == read_jsonl_tail(path, 8)

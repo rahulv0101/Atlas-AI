@@ -46,7 +46,7 @@ def logon_task_script(root=ROOT):
         "$atlasTrigger=New-ScheduledTaskTrigger -AtLogOn -User $atlasSid; $atlasTrigger.Delay='PT30S'; "
         "$atlasPrincipal=New-ScheduledTaskPrincipal -UserId $atlasSid -LogonType Interactive -RunLevel Limited; "
         "$atlasSettings=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries "
-        "-StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10) "
+        "-Priority 4 -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10) "
         "-RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 1); "
         "Register-ScheduledTask -TaskName 'Atlas AI - Start at sign-in' -Action $atlasAction "
         "-Trigger $atlasTrigger -Principal $atlasPrincipal -Settings $atlasSettings "

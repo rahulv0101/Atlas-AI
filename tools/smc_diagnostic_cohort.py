@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime,timezone
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import subprocess
@@ -13,6 +14,29 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def suspended_models(prior):
+    # A reader lock is an operational delay. The next frozen evaluator call
+    # still validates manifests and signed checkpoints before resuming.
+    return {name:row for name,row in prior.get('models',{}).items()
+            if row.get('state')=='blocked_review_required' and row.get('error')!='PermissionError'}
+
+
+def observation_failure(exc):
+    return {'state':'waiting_for_evidence_file_access' if isinstance(exc,PermissionError) else 'blocked_review_required',
+            'reason':str(exc),'error':type(exc).__name__}
+
+
+def publish_summary(path,payload,deadline,write):
+    while True:
+        try:
+            write(path,payload)
+            return
+        except PermissionError:
+            if datetime.now(timezone.utc)>=deadline:raise
+            logging.getLogger(__name__).warning('Diagnostic summary is temporarily locked; retrying the same publication.')
+            time.sleep(5)
 
 
 def signed(path):
@@ -99,7 +123,7 @@ def watch(path):
     summary_path=storage/'smc_h1_diagnostic_status.json'
     prior=json.loads(summary_path.read_text()) if summary_path.exists() else {}
     if prior.get('registry_sha256') not in (None,digest(path)):raise ValueError('cohort_registry_changed')
-    suspended={name:row for name,row in prior.get('models',{}).items() if row.get('state')=='blocked_review_required'}
+    suspended=suspended_models(prior)
     with observation_lock(storage/'smc_h1_diagnostic.lock'),patch.object(mt5,'login',deny),patch.object(mt5,'order_send',deny):
         try:
             while True:
@@ -110,12 +134,12 @@ def watch(path):
                         report=once(Path(entry['run_dir']),now)
                         models[name]={k:report.get(k) for k in ('state','checked_at','model','paper_trades','pending','first_stage','validation_stage','counts')}
                     except Exception as exc:
-                        models[name]={'state':'blocked_review_required','reason':str(exc),'error':type(exc).__name__}
-                        suspended[name]=models[name]
-                atomic_json(summary_path,{'state':'deadline_review_required' if now>=datetime.fromisoformat(r['deadline']) else 'collecting_diagnostic_paper',
+                        models[name]=observation_failure(exc)
+                        if models[name]['state']=='blocked_review_required':suspended[name]=models[name]
+                publish_summary(summary_path,{'state':'deadline_review_required' if now>=datetime.fromisoformat(r['deadline']) else 'collecting_diagnostic_paper',
                     'checked_at':now.isoformat(),'registry_sha256':digest(path),'models':models,
                     'broker_eligible':False,'orders_sent':0,'auto_promotion':False,
-                    'note':r['purpose']})
+                    'note':r['purpose']},datetime.fromisoformat(r['deadline']),atomic_json)
                 if now>=datetime.fromisoformat(r['deadline']):return
                 time.sleep(60)
         finally:mt5.shutdown()

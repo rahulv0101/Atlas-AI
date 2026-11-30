@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+import pytest
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -10,6 +11,13 @@ from atlas_ai.paper_compare import ComparisonTracker
 from atlas_ai.self_improvement import append_or_update_proposal, load_self_improvement_bundle
 from atlas_ai.ui_server import create_ui_app, start_visual_watch_loop
 from atlas_ai.vision.chart_vision import save_visual_read
+
+
+@pytest.fixture(autouse=True)
+def isolate_native_window_discovery(monkeypatch):
+    # An actual Atlas window on the developer's desktop must not change the
+    # meaning of synthetic stored operator state. Discovery tests override this.
+    monkeypatch.setattr("atlas_ai.ui_server._discover_ui_wrapper_pid", lambda: 0)
 
 
 def test_ui_execution_gate_uses_mt5_adapter(tmp_path, monkeypatch):
@@ -45,6 +53,26 @@ def test_health_api_is_lightweight_and_reachable(tmp_path, monkeypatch):
     assert payload["ok"] is True
     assert payload["service"] == "atlas-ui"
     assert "ts" in payload
+
+
+def test_startup_probe_does_not_read_journal_or_compute_analytics(tmp_path, monkeypatch):
+    store = KnowledgeStore(str(tmp_path))
+    monkeypatch.setattr("atlas_ai.ui_server.announce_ui_ready_once", lambda *a, **kw: True)
+    store.save_status({"action": "connected", "execute_trades": False, "updated_at": "2026-11-30T18:00:00+00:00"})
+    store.save_runtime_flags({"execute_trades": True})
+    app = create_ui_app(store)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('startup must be independent of journal and analytical views')
+    monkeypatch.setattr(store, 'tail_events', forbidden)
+    monkeypatch.setattr('atlas_ai.ui_server._build_cognitive_state_payload', forbidden)
+    monkeypatch.setattr('atlas_ai.ui_server._build_learning_summary', forbidden)
+    response = app.test_client().get('/api/startup')
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload['schema'] == 'atlas_ui_startup_v1'
+    assert payload['execute_trades'] is False
+    assert payload['comparison_active'] is False
+    assert payload['updated_at'] == store.load_status()['updated_at']
 
 
 def test_compact_status_exposes_backend_staleness_warning(tmp_path, monkeypatch):
@@ -3279,7 +3307,9 @@ def test_runtime_reconciles_stale_desktop_wrapper_pid(tmp_path, monkeypatch):
     payload = client.get("/api/runtime").get_json()
 
     assert payload["ui_desktop_window"]["wrapper_pid"] == 54321
-    assert payload["ui_desktop_window"]["ready"] is True
+    assert payload["ui_desktop_window"]["ready"] is False
+    assert payload["ui_desktop_window"]["desktop_window_ready"] is False
+    assert payload["ui_desktop_window"]["stage"] == "wrapper_discovered_waiting_for_window"
     assert payload["ui_desktop_window"]["failure_evidence"]["wrapper_pid_reconciled_from_process_scan"] == 54321
 
 

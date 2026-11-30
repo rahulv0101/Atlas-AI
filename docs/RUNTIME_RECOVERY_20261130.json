@@ -1,0 +1,139 @@
+{
+  "checked_at_utc": "2026-11-30T19:00:00.916924+00:00",
+  "scope": "Startup, dashboard responsiveness, decision publication, supervised observation recovery; no strategy/risk/execution-policy change.",
+  "root_causes": [
+    {
+      "issue": "Sign-in task priority 7 imposed below-normal CPU and low I/O/memory priority on launcher/children.",
+      "fix": "Task installer and installed task now use priority 4: normal CPU, I/O and memory.",
+      "evidence": "Observed old startup CPU class 16384/I/O 1; repaired services CPU class 32/I/O 2. Task replay completed with result 0.",
+      "source": "https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-priority-settingstype-element"
+    },
+    {
+      "issue": "Four-second native-window timeout and expensive analytic API probes misclassified slow startup.",
+      "fix": "Thirty-second default window timeout, bounded configurable maximum, dedicated lightweight startup API; stale readiness is not inherited by another process."
+    },
+    {
+      "issue": "Repeated sparse event queries scanned a 360 MB journal.",
+      "fix": "Bounded, synchronized append-only tail cache; source evidence retained.",
+      "benchmark_seconds": {
+        "first_5000_decision_query": 16.618,
+        "repeat_same_query": 0.004
+      },
+      "matching_rows": 3
+    },
+    {
+      "issue": "Windows PermissionError during atomic publication killed the acceptance supervisor and permanently suspended three paper lanes.",
+      "fix": "Retry the same publication; retain restart counters. Treat temporary model file-access errors as retryable; integrity errors remain suspended."
+    }
+  ],
+  "verified": {
+    "scheduled_task": {
+      "TaskName": "Atlas AI - Start at sign-in",
+      "State": 3,
+      "Priority": 4
+    },
+    "scheduled_task_result": {
+      "LastTaskResult": 0,
+      "LastRunTime": "/Date(1796064914000)/"
+    },
+    "startup_test_scope": "Existing scheduled task invoked with running services; reused core services. This is not a fresh reboot/sign-in test.",
+    "native_window": {
+      "wrapper_pid": 11156,
+      "responding": true,
+      "title": "Atlas AI Command Deck",
+      "startup_callback_utc": "2026-11-30T18:42:37.694529+00:00"
+    },
+    "visual_inspection": "Windows computer-use helper was unavailable; no screenshot-based visual QA. Native startup callback, window/process response and dashboard HTTP traffic verified.",
+    "dashboard_latest_probe_seconds": {
+      "startup": 0.02,
+      "compact": 0.824
+    },
+    "decision_contract": {
+      "verified": true,
+      "decision_id": "c1ff61969891494db7c5cbad8f9ebd83",
+      "errors": [],
+      "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+    },
+    "cross_api_and_journal": {
+      "verified": true,
+      "checked_at_utc": "2026-11-30T18:59:04.395256+00:00",
+      "decision_id": "498ff71cef2e41e7a045a0b6a965ed0b",
+      "matching_journal_events": 1,
+      "errors": []
+    },
+    "research_cohort": {
+      "checked_at": "2026-11-30T18:59:54.953012+00:00",
+      "models": {
+        "smc_event_retest_v5": {
+          "state": "collecting_paper",
+          "paper_trades": 0
+        },
+        "smc_sweep_reclaim_v5": {
+          "state": "collecting_paper",
+          "paper_trades": 1
+        },
+        "smc_h1_event_retest_v6": {
+          "state": "collecting_paper",
+          "paper_trades": 0
+        },
+        "smc_h1_sweep_reclaim_v6": {
+          "state": "collecting_paper",
+          "paper_trades": 0
+        }
+      }
+    },
+    "observer_upgrade": {
+      "at_utc": "2026-11-30T18:58:33.821385+00:00",
+      "old_runner_sha256": "313cbc342f20a92709d236fb5544052244e2ed0bc23de69de1c895e11c6867ff",
+      "new_runner_sha256": "8b3b55f6df76cb4523e0f7eed48a287cc9c458833e6b92f9235d74bad881806d",
+      "registry_sha256": "3cf93ce0326b836fedc50e950602afd04b54d416e4772d9a4c66748b57af16ed",
+      "checkpoints_unchanged": true,
+      "manifests_unchanged": true,
+      "deadline_unchanged": true,
+      "strategy_risk_execution_changed": false,
+      "orders_sent": 0,
+      "reason": "Reviewed observer-only recovery: retry temporary Windows file access failures while retaining integrity failures and the original frozen evidence."
+    },
+    "environment": {
+      "saved": true,
+      "timeframe": "M5",
+      "direction_confirmation": "H1",
+      "max_trades_per_day": 6,
+      "max_consecutive_losses": 2,
+      "openai_fallback_enabled": false,
+      "gemini_configured": true,
+      "gemini_influence_enabled": false
+    }
+  },
+  "tests": {
+    "dashboard_startup_journal_missed_entry_suite": {
+      "passed": 183
+    },
+    "startup_supervision_atomic_suite": {
+      "passed": 43
+    },
+    "final_cohort_and_supervision_suite": {
+      "passed": 35
+    },
+    "note": "Groups overlap; do not sum as unique tests."
+  },
+  "current_trading_state": {
+    "updated_at": "2026-11-30T18:59:17.537504+00:00",
+    "action": "blocked",
+    "message": "Risk guard active: Volatility protection active: extreme volatility regime; new entries paused. No trade executed.",
+    "decision_id": "c1ff61969891494db7c5cbad8f9ebd83"
+  },
+  "remaining_limits": {
+    "new_smc_models_historically_qualified": [],
+    "paper_experiment": {
+      "first_stage": 30,
+      "validation_stage": 17,
+      "required_each": 30
+    },
+    "current_build_natural_broker_lifecycle_verified": false,
+    "execution_cost_calibration_ready": false,
+    "legacy_research_lanes": "Earlier revised-history/settings-mismatch lanes remain quarantined; no source evidence fabricated or reset.",
+    "prior_native_crash": "Root cause remains unknown; not claimed solved by these operational repairs.",
+    "profitability": "Not established. No guarantee of daily trades or profit."
+  }
+}

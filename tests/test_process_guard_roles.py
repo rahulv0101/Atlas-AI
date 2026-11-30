@@ -175,7 +175,24 @@ def test_frontend_api_status_prefers_compact_health_probe(monkeypatch, tmp_path)
     assert payload is not None
     assert payload["_health_probe_source"] == "compact"
     assert payload["comparison_active"] is False
-    assert calls == ["http://127.0.0.1:8765/api/status/compact"]
+    assert calls == ["http://127.0.0.1:8765/api/startup", "http://127.0.0.1:8765/api/status/compact"]
+
+
+def test_frontend_probe_uses_lightweight_startup_without_analytics(monkeypatch, tmp_path):
+    cfg = _cfg(tmp_path, launch_profile="guarded_demo")
+    calls = []
+    def fetch(url, timeout=2.0):
+        calls.append(url)
+        assert url.endswith('/api/startup')
+        return {"schema": "atlas_ui_startup_v1", "execute_trades": False,
+                "ui_desktop_window": {"fallback_active": True}}
+    monkeypatch.setattr('atlas_ai.atlas_process_guard.fetch_json', fetch)
+    monkeypatch.setattr('atlas_ai.atlas_process_guard.frontend_process_state', lambda: SimpleNamespace(running=True))
+    healthy, detail, payload = is_frontend_healthy(cfg)
+    assert healthy is False
+    assert payload['_health_probe_source'] == 'startup'
+    assert 'runtime_execute=False' in detail
+    assert len(calls) == 1
 
 
 def test_guarded_demo_compact_probe_does_not_require_heavy_status_execute_flag(monkeypatch, tmp_path):
