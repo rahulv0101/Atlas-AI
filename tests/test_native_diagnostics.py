@@ -20,6 +20,8 @@ def test_native_trace_uses_durable_process_specific_file(monkeypatch,tmp_path):
     assert '"mode": "live"' in open(result["path"],encoding="utf-8").read()
     header=json.loads(open(result["path"],encoding="utf-8").readline())
     assert "pandas" in header["native_dependency_versions"]
+    native_diagnostics.record_build_reference({'build_id':'test-build','instance_id':'test-instance'})
+    assert 'test-build' in open(result['path'],encoding='utf-8').read()
     native_diagnostics._mark_orderly_exit(stream)
     assert "orderly_python_exit_at" in open(result["path"],encoding="utf-8").read()
     stream.close()

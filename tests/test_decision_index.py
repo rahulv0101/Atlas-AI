@@ -46,6 +46,13 @@ def test_corrupt_index_is_not_silently_ignored(tmp_path):
     with pytest.raises(ValueError):index.events()
 
 
+def test_build_reference_is_retained_only_for_a_guarded_confirmed_decision(tmp_path):
+    index=GuardedDecisionIndex(setup(tmp_path));row=meta()
+    row['decision_snapshot']={'runtime_build':{'build_id':'build-a','instance_id':'worker-a','source_sha256':'source'}}
+    assert index.record(row)
+    assert index.events()[0]['meta']['runtime_build']['build_id']=='build-a'
+
+
 @pytest.mark.parametrize("flag",["forced_demo_entry","forced_learning_probe"])
 def test_forced_probe_is_not_added_to_autonomous_index(tmp_path,flag):
     index=GuardedDecisionIndex(setup(tmp_path));row=meta();row[flag]=True

@@ -137,6 +137,7 @@ def tick(plan,state,now,*,is_busy=busy,start_worker=spawn,backend_ready=None):
             "diagnostic_measured_fill_observations","invalid_journal_rows","cost_calibration_ready")}
         cost_status.update({k:costs.get(k) for k in ('scoped_measured_fill_observations',
             'unscoped_measured_fill_observations','scoped_entry_observations','scoped_exit_observations','calibration_blockers')})
+        cost_status['broker_history_costs']=costs.get('broker_history_costs',{})
     except Exception as exc:
         cost_status={"state":"report_failed","error":type(exc).__name__,"cost_calibration_ready":False}
     remaining=(datetime.fromisoformat(plan["deadline"])-now).total_seconds()/3600
@@ -152,6 +153,8 @@ def tick(plan,state,now,*,is_busy=busy,start_worker=spawn,backend_ready=None):
     natural=summary.get("lifecycle_acceptance",{})
     natural_ready=(natural.get("state")=="verified" and bool(natural.get("verified_end_to_end_cycles"))
         and natural.get("manual_and_forced_tests_count_as_acceptance") is False)
+    from atlas_ai.testing.build_lifecycle import review as review_build_lifecycle
+    build_lifecycle=review_build_lifecycle(s)
     needed=int(m["minimum_cases_per_stage"])
     from atlas_ai.analysis.research_screen_review import paper_qualification
     paper_review=paper_qualification(paper,needed)
@@ -174,7 +177,8 @@ def tick(plan,state,now,*,is_busy=busy,start_worker=spawn,backend_ready=None):
         "paper_qualification":paper_review,
         "natural_cycle_verified":natural_ready,"natural_cycles":natural.get("verified_end_to_end_cycles",[]),
         "natural_cycle_scope":"Account-scoped historical protected cycles. This does not establish the current build or a new model's lifecycle.",
-        "current_build_cycle_verified":False,
+        "current_build_cycle_verified":build_lifecycle.get('verified') is True,
+        "current_build_lifecycle":build_lifecycle,
         "state":"window_completed" if remaining<=0 else "evidence_available_for_operator_review" if paper_done and natural_ready else "collecting",
         "backend_available":bool(backend_ready),"collector_actions":{},"publication_evidence":publication,"execution_costs":cost_status,"broker_eligible":False,"orders_sent":0,
         "note":"Paper qualification and broker cycles are separate evidence streams; same-version strategy linkage requires operator review. No activation is performed."}
@@ -243,6 +247,9 @@ def tick(plan,state,now,*,is_busy=busy,start_worker=spawn,backend_ready=None):
     from tools.smc_long_review import ensure as ensure_smc_long_review
     try:result['smc_long_review']=ensure_smc_long_review(plan['storage_dir'],state,can_start=can_start and remaining>0,now=now)
     except Exception as exc:result['smc_long_review']={'state':'blocked_review_required','error':type(exc).__name__,'reason':str(exc),'orders_sent':0,'broker_eligible':False}
+    from tools.observe_execution_costs import ensure as ensure_cost_observer
+    try:result['broker_cost_observer']=ensure_cost_observer(plan['storage_dir'],state,can_start=can_start and remaining>0,now=now,deadline=datetime.fromisoformat(plan['deadline']))
+    except Exception as exc:result['broker_cost_observer']={'state':'blocked_review_required','error':type(exc).__name__,'orders_sent':0}
     return result
 
 

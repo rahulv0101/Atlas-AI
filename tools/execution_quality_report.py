@@ -75,6 +75,16 @@ def build_report(storage_dir, *, settings=None):
     from atlas_ai.config.settings import load_settings
     from atlas_ai.learning.observation_checkpoint import account_scope
     result=summarize(rows,account_scope=account_scope(settings or load_settings()));result["invalid_journal_rows"]=invalid
+    path=Path(storage_dir)/'execution_quality/broker_cost_review.json'
+    if path.exists():
+        try:
+            observed=json.loads(path.read_text())
+            from atlas_ai.decision_record import digest
+            if (observed.get('schema')!='atlas_broker_cost_review_v1' or observed.get('account_scope')!=account_scope(settings or load_settings())
+                    or observed.get('broker_eligible') is not False or observed.get('orders_sent')!=0
+                    or digest({k:v for k,v in observed.items() if k!='content_sha256'})!=observed.get('content_sha256')):raise ValueError('invalid_cost_review_boundary')
+            result['broker_history_costs']={k:observed.get(k) for k in ('state','checked_at','currency','broker_recorded_fills','broker_recorded_roundtrips','broker_recorded_charges_on_attributed_fills','historical_quote_observations','historical_quote_entry_observations','historical_quote_exit_observations','limitations')}
+        except (OSError,ValueError,TypeError):result['broker_history_costs']={'state':'unavailable_or_review_required'}
     return result
 
 

@@ -1,0 +1,90 @@
+{
+  "schema": "atlas_saved_native_dump_review_v1",
+  "dumps": [
+    {
+      "dump_name": "python.exe.2000.dmp",
+      "dump_sha256": "e322c4dbaa3577169813d3931931b8c00b9a0082710db339caa70a76ac9accbd",
+      "state": "fault_while_reporting_another_exception_original_cause_unresolved",
+      "matching_private_symbols": true,
+      "python_functions": [
+        "dump_frame",
+        "dump_traceback",
+        "_Py_DumpTracebackThreads",
+        "faulthandler_dump_traceback",
+        "faulthandler_exc_handler"
+      ],
+      "crashed_at_utc": "2026-11-04T18:47:36.4513864Z",
+      "fault_offset": "000000000028c4e8"
+    },
+    {
+      "dump_name": "python.exe.14356.dmp",
+      "dump_sha256": "011d711c1a8970395dc09b62b971b2d27202c516d4868bc212721a131be49f8d",
+      "state": "fault_while_reporting_another_exception_original_cause_unresolved",
+      "matching_private_symbols": true,
+      "python_functions": [
+        "dump_frame",
+        "dump_traceback",
+        "_Py_DumpTracebackThreads",
+        "faulthandler_dump_traceback",
+        "faulthandler_exc_handler"
+      ],
+      "crashed_at_utc": "2026-11-09T16:40:22.1199264Z",
+      "fault_offset": "000000000028c4e8"
+    },
+    {
+      "dump_name": "python.exe.28932.dmp",
+      "dump_sha256": "e5940af276aaf2480a8455821f6ea14751125ba4ec3e0bd732c9894c9edf1f9f",
+      "state": "confirmed_timer_traceback_fault",
+      "matching_private_symbols": true,
+      "python_functions": [
+        "_PyLineTable_InitAddressRange",
+        "PyCode_Addr2Line",
+        "_PyCode_InitAddressRange",
+        "dump_frame",
+        "dump_traceback",
+        "_Py_DumpTracebackThreads",
+        "faulthandler_thread",
+        "bootstrap"
+      ],
+      "crashed_at_utc": "2026-11-09T16:36:47.6575457Z",
+      "fault_offset": "00000000000ad444"
+    },
+    {
+      "dump_name": "python.exe.30244.dmp",
+      "dump_sha256": "d83194f640aa4d67e498580c071aef2cd41fcec152d9e14b128d75de63dfb7f9",
+      "state": "confirmed_timer_traceback_fault",
+      "matching_private_symbols": true,
+      "python_functions": [
+        "dump_frame",
+        "dump_traceback",
+        "_Py_DumpTracebackThreads",
+        "faulthandler_thread",
+        "bootstrap"
+      ],
+      "crashed_at_utc": "2026-11-09T16:39:12.4925172Z",
+      "fault_offset": "000000000028c4e8"
+    }
+  ],
+  "symbol_sha256": "dfe7fd019a8c3401fe9908104f752a23bda5a20fcad8f85a3009f1ebdc91b0fc",
+  "scope": "Saved dumps only; matching function stacks do not prove the origin of an earlier exception.",
+  "broker_eligible": false,
+  "orders_sent": 0,
+  "symbol_source": "https://www.python.org/ftp/python/3.12.2/amd64/core_pdb.msi",
+  "runtime_version": "3.12.2",
+  "module_sha256": "789a42ac160cef98f8925cb347473eeeb4e70f5513242e7faba5139ba06edf2d",
+  "unmatched_events": [
+    {
+      "crashed_at_utc": "2026-11-04T18:40:06.7251711Z",
+      "pid": 1708,
+      "fault_offset": "00000000000ad42a",
+      "state": "no_saved_dump_found; offset maps into PyCode_Addr2Line; original cause unproven"
+    }
+  ],
+  "conclusions": [
+    "Two November 9 dumps confirm faults in faulthandler_thread during native traceback walking.",
+    "The November 4 PID 2000 and November 9 PID 14356 dumps show faults in faulthandler_exc_handler while reporting another exception. They do not identify that preceding exception.",
+    "The supported test runner already avoids periodic timer-based all-thread stack walks. Fatal exception reporting remains enabled.",
+    "Build identity is now appended to the backend native diagnostics log. Saved dumps and raw debugger logs remain local.",
+    "This review does not establish that every historic crash has the same original cause or guarantee no future crash."
+  ]
+}

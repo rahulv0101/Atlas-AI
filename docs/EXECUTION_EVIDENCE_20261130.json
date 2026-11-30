@@ -1,0 +1,123 @@
+{
+  "schema": "atlas_execution_evidence_followup_v1",
+  "checked_at": "2026-11-30T19:57:52.407515+00:00",
+  "runtime_build": {
+    "build_id": "20e53995584a065b7c64250e800cef82ea580ff3c963926459545f698bc1824d",
+    "source_sha256": "cf2149fd6e4773596a51dff9a9c1fa4f9f86743ac765978f37b4c8e5cf64fd0f",
+    "settings_sha256": "34d8756c89a0ece17946b12633ded06fdf77d49ec7aaf06b6342686a5d16aab2",
+    "account_scope": "cd3a714a91de0e08a807033ea456a0c3a0392d847b26868ebad90f7b1d8b7ff5",
+    "instance_id": "99e474f072cb424cbde58684b066a4f9",
+    "pid": 25320,
+    "started_at_utc": "2026-11-30T19:55:48.405231+00:00"
+  },
+  "lifecycle": {
+    "verified": false,
+    "state": "awaiting_natural_cycle",
+    "build_id": "20e53995584a065b7c64250e800cef82ea580ff3c963926459545f698bc1824d",
+    "instance_id": "99e474f072cb424cbde58684b066a4f9",
+    "verified_cycles": [],
+    "broker_eligible": false,
+    "orders_sent": 0,
+    "scope": "Current backend incarnation: linked natural entry, observed SL/TP, balanced exit and broker-flat position. Not profitability or new-model qualification.",
+    "samples": 13,
+    "matched_build_decisions": 0,
+    "window_sha256": "8ab6cb4d3ea3a8a95582d39351bf8bd8b90842c64b0c352537f2911f4da9b89f"
+  },
+  "lifecycle_changes": [
+    "Backend startup records source/settings hashes and an account-scoped instance identity.",
+    "Every new decision snapshot carries this identity; confirmed natural demo executions retain it in the durable index.",
+    "Verification uses only the post-start observer journal window and requires linked natural entry, observed valid SL/TP, ordered exit, balanced volume and broker-flat position.",
+    "Old versions, manual or forced tests, missing or late protection and changed journals cannot satisfy current-build proof.",
+    "Acceptance supervision now computes current-build verification instead of permanently publishing false."
+  ],
+  "execution_costs": {
+    "state": "collecting_account_scoped_costs",
+    "checked_at": "2026-11-30T19:57:49.184251+00:00",
+    "broker_recorded_fills": 4,
+    "broker_recorded_roundtrips": 2,
+    "currency": "ZAR",
+    "broker_recorded_charges_on_attributed_fills": 0.0,
+    "historical_quote_observations": 4,
+    "historical_quote_entry_observations": 2,
+    "historical_quote_exit_observations": 2,
+    "cost_calibration_ready": false,
+    "limitations": [
+      "Historical quote matching does not recover a missing dispatch request or measure broker latency.",
+      "Quotes after the fill or more than 1000 ms before it are never used; unavailable quotes remain unknown.",
+      "Sample size and market-condition coverage still require review. Fees outside attributed broker fills may be absent.",
+      "No automatic substitution into frozen tests, risk limits or live execution costs."
+    ]
+  },
+  "observed_four_fill_quotes_only": {
+    "spread_points": [
+      34.0,
+      36.0,
+      36.0,
+      35.0
+    ],
+    "signed_quote_to_fill_difference_points": [
+      0.0,
+      21.0,
+      8.0,
+      64.0
+    ],
+    "quote_age_ms": [
+      53,
+      92,
+      170,
+      369
+    ],
+    "scope": "Historical bid/ask benchmarks, not dispatch slippage, broker latency or representative estimates. Zero recorded charges does not mean zero trading costs."
+  },
+  "dispatch_evidence": {
+    "scoped_measured_fill_observations": 0,
+    "unscoped_measured_fill_observations": 2,
+    "scoped_entry_observations": 0,
+    "scoped_exit_observations": 0,
+    "cost_calibration_ready": false
+  },
+  "cost_observer": {
+    "state": "collecting_account_scoped_costs",
+    "deadline": "2026-12-10T19:51:19.852433+00:00",
+    "limits": "Read-only; exact configured demo account; login/order_send denied; ten new tick queries per poll; three attempts per fill; 20,000 tick slice bound; three restarts/hour; original deadline; explicit source/account registration."
+  },
+  "historical_crashes": {
+    "report": "docs/NATIVE_DUMP_REVIEW_20261130.json",
+    "saved_dumps_reviewed": 4,
+    "timer_traceback_faults_confirmed": 2,
+    "faults_reporting_another_exception": 2,
+    "events_without_saved_dump": 1,
+    "all_original_causes_resolved": false
+  },
+  "validation": {
+    "focused_regression_suite": {
+      "passed": 141,
+      "seconds": 25.83
+    },
+    "followup_checks": {
+      "passed": 16,
+      "seconds": 6.39
+    },
+    "live_decision_record": {
+      "verified": true,
+      "decision_id": "6b7c6d67385940d197d30e74a88f643d",
+      "errors": [],
+      "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+    },
+    "live_snapshot_matches_deployed_instance": true,
+    "backend_restart_preflight": "Matching configured demo account, terminal connected, whole account flat with zero pending orders. Backend and supervisor paused at idle points before replacement.",
+    "api_startup_http": 200,
+    "api_status_http": 200,
+    "dashboard_asset_version": "20261130-02"
+  },
+  "remaining": [
+    "A qualifying natural current-build demo trade must still complete entry, observed protection and exit.",
+    "Two historical trades are insufficient for a representative cost profile; dispatch observations still need fresh fills.",
+    "The preceding exceptions behind two secondary reporting faults and the dump-less event remain unresolved."
+  ],
+  "strategy_logic_changed": false,
+  "risk_policy_changed": false,
+  "execution_policy_changed": false,
+  "diagnostic_orders_sent": 0,
+  "broker_eligible": false
+}

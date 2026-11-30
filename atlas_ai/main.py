@@ -1139,6 +1139,13 @@ def run_live(poll_seconds: int, mode_override: str = "") -> None:
         return
 
     trader = AtlasTrader(settings, store=store)
+    try:
+        from atlas_ai.runtime_build import register_build
+        trader._runtime_build_ref = register_build(settings)
+        from atlas_ai.native_diagnostics import record_build_reference
+        record_build_reference(trader._runtime_build_ref)
+    except Exception:
+        logging.exception("Build observation identity could not be recorded; lifecycle proof remains unverified.")
     gate_env = "demo" if bool(reconcile_runtime["execute_trades"]) else "paper"
     trader.execution_gate.set_execution_environment(gate_env)
     # purpose: keep scanning and decision scoring continuous in background.

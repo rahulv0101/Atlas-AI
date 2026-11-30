@@ -5352,6 +5352,8 @@ class AtlasTrader:
         cycle_started_at = datetime.now(timezone.utc)
         self._decision_cycle = {"decision_id": uuid4().hex, "started_at_utc": cycle_started_at.isoformat(),
                                 "as_of_utc": None, "candles": {}, "evidence_status": "not_collected"}
+        if getattr(self, '_runtime_build_ref', None):
+            self._decision_cycle['runtime_build'] = dict(self._runtime_build_ref)
         cycle_started_mono = time.perf_counter()
         self._current_cycle_timing = {
             "cycle_started_at": cycle_started_at.isoformat(),

@@ -33,6 +33,24 @@ def test_empty_evidence_is_not_a_zero_slippage_estimate():
     assert result["adverse_request_to_fill_bps"]["mean"] is None
 
 
+def test_historical_quote_matches_cannot_become_dispatch_measurements(tmp_path):
+    from atlas_ai.config.settings import Settings
+    from atlas_ai.decision_record import digest
+    from atlas_ai.learning.observation_checkpoint import account_scope
+    cfg=Settings(1,'not-published','Demo',storage_dir=str(tmp_path))
+    report={'schema':'atlas_broker_cost_review_v1','account_scope':account_scope(cfg),
+        'historical_quote_observations':4,'historical_quote_exit_observations':2,
+        'broker_recorded_roundtrips':2,'broker_eligible':False,'orders_sent':0}
+    report['content_sha256']=digest(report)
+    folder=tmp_path/'execution_quality';folder.mkdir();path=folder/'broker_cost_review.json'
+    path.write_text(json.dumps(report))
+    result=build_report(tmp_path,settings=cfg)
+    assert result['broker_history_costs']['historical_quote_observations']==4
+    assert result['scoped_measured_fill_observations']==0 and not result['cost_calibration_ready']
+    report['historical_quote_observations']=999;path.write_text(json.dumps(report))
+    assert build_report(tmp_path,settings=cfg)['broker_history_costs']['state']=='unavailable_or_review_required'
+
+
 def test_report_refresh_reads_new_fills_and_exposes_bad_rows(tmp_path):
     folder=tmp_path/"execution_quality";folder.mkdir()
     journal=folder/"dispatches_2026-11-11.jsonl"

@@ -12,6 +12,13 @@ from pathlib import Path
 _TRACE_STREAM = None
 
 
+def record_build_reference(reference):
+    """Attach version metadata to the existing stream; never walk native stacks."""
+    if _TRACE_STREAM is not None and not _TRACE_STREAM.closed:
+        _TRACE_STREAM.write(json.dumps({'runtime_build':reference})+'\n')
+        _TRACE_STREAM.flush()
+
+
 def _runtime_versions():
     versions={}
     for package in ("MetaTrader5","numpy","pandas","pythonnet","pywebview"):

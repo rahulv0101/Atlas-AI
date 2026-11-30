@@ -47,6 +47,9 @@ class GuardedDecisionIndex:
             return False
         safe={"decision_id":decision,"strategy":strategy,"request_origin":"trader_guarded",
               "execution_mode":"demo","execution_success":True,**refs}
+        build=dict(meta.get('decision_snapshot') or {}).get('runtime_build')
+        if isinstance(build,dict):
+            safe['runtime_build']={k:build[k] for k in ('build_id','instance_id','source_sha256','settings_sha256','account_scope','pid','started_at_utc') if k in build}
         with self.lock._locked():
             if any(e["meta"]==safe for e in self._events()):
                 return False
