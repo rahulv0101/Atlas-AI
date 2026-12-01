@@ -2186,7 +2186,10 @@ class AtlasTrader:
 
     def _risk_snapshot(self, flags: dict[str, Any] | None = None) -> RiskSnapshot:
         account = mt5.account_info()
-        positions = mt5.positions_get(symbol=self.settings.symbol) or []
+        positions = mt5.positions_get(symbol=self.settings.symbol)
+        from atlas_ai.risk.position_exposure import describe
+        self._position_exposure = describe(positions, self.settings)
+        self._position_exposure['decision_id'] = dict(getattr(self, '_decision_cycle', {}) or {}).get('decision_id')
         tick = mt5.symbol_info_tick(self.settings.symbol)
         symbol_info = mt5.symbol_info(self.settings.symbol)
         guard_state = self._load_guard_state(flags)
@@ -2206,11 +2209,12 @@ class AtlasTrader:
             equity=account.equity if account else 0,
             balance=account.balance if account else 0,
             daily_loss_pct=daily_loss_pct,
-            open_positions=len(positions),
+            open_positions=len(positions) if positions is not None else 0,
             spread_points=spread_points,
             weekly_loss_pct=weekly_loss_pct,
             consecutive_losses=int(guard_state.get("consecutive_losses", 0)),
             accounting_verified=bool(getattr(self, '_account_pnl', {}).get('verified', False)),
+            position_inventory_verified=positions is not None,
         )
 
     def _account_performance(self, account):
@@ -5074,6 +5078,10 @@ class AtlasTrader:
         from atlas_ai.decision_record import bind_record
         bind_record(status, getattr(self, "_decision_cycle", None))
         status["intraday_exit"] = dict(getattr(self, "_intraday_exit_status", {}) or {})
+        exposure = dict(getattr(self, '_position_exposure', {}) or {})
+        if exposure and exposure.get('decision_id') == status.get('decision_id'):
+            status['position_exposure'] = exposure
+            status.setdefault('risk', {})['position_inventory_verified'] = exposure['available']
         generation = getattr(self, "_signal_generation_diagnostics", None)
         if generation is not None:
             status["signal_generation"] = generation

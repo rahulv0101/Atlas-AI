@@ -1234,6 +1234,14 @@ function readinessBlockerSummary(status) {
   const readiness = (status || {}).execution_readiness || {};
   const primary = readiness.primary_blocker || {};
   if (!primary.code) return null;
+  if (String(primary.code).includes("max_open_trades") || String(primary.detail || "").toLowerCase().includes("max open trades reached")) {
+    const positions = (status || {}).position_exposure || {};
+    const known = positions.available === true;
+    return { scope: "position_limit", headline: `${positions.symbol || (status || {}).symbol || "Symbol"} position limit`,
+      detail: known
+        ? `${positions.total_positions} / ${positions.limit} positions open: ${positions.atlas_managed_positions} Atlas-managed, ${positions.manual_or_other_positions} manual/other. The limit is shared; new Atlas entries pause until capacity is available. Your manual positions are not autonomous Atlas trades.`
+        : "The configured position limit is reached. Manual and other positions also use this shared limit; ownership counts are unavailable for this decision." };
+  }
   if (primary.code === "volatility_protection" || String(primary.code).startsWith("risk_guard_active_volatility_protection")) {
     const review = (status || {}).volatility_protection_review || {};
     const evidence = review.evidence || {};
@@ -1358,6 +1366,7 @@ function renderCommandStrip(status, runtime) {
   const waiting = readiness === "WAITING" ? entryWaitingSummary(status) : null;
   const primary = readinessBlockerSummary(status);
   if (waiting) readinessDetail = waiting.detail;
+  if (!overrideBlocker && primary?.scope === "position_limit") readinessDetail = primary.detail;
 
   setText("cmd-readiness", readiness);
   setText("cmd-readiness-detail", readinessDetail);
@@ -2995,6 +3004,10 @@ function renderStatus(s, runtime) {
     document.getElementById("balance").textContent = fmt(risk.balance);
     document.getElementById("loss").textContent = `${fmt((risk.daily_loss_pct || 0) * 100)}%`;
     document.getElementById("positions").textContent = risk.open_positions ?? "-";
+    const exposure = view.position_exposure || {};
+    setText("position-ownership", exposure.available === true
+      ? `${exposure.atlas_managed_positions} Atlas-managed; ${exposure.manual_or_other_positions} manual/other on ${exposure.symbol}. Shared limit: ${exposure.limit}.`
+      : "Broker ownership counts unavailable for this decision");
     renderDecisionExplanation(view);
     renderDecisionTrace(view);
     renderSystemHealth(view);

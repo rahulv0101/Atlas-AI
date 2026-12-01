@@ -17,6 +17,7 @@ class RiskSnapshot:
     weekly_loss_pct: float = 0.0
     consecutive_losses: int = 0
     accounting_verified: bool = True
+    position_inventory_verified: bool = True
 
 
 class RiskManager:
@@ -28,6 +29,8 @@ class RiskManager:
         return allowed
 
     def evaluate(self, snapshot: RiskSnapshot) -> tuple[bool, str]:
+        if not snapshot.position_inventory_verified:
+            return False, 'Open-position inventory unavailable'
         if not snapshot.accounting_verified:
             return False, 'Account cash-flow accounting unavailable'
         for field in ("equity", "balance", "daily_loss_pct", "weekly_loss_pct", "open_positions", "spread_points"):

@@ -1,0 +1,58 @@
+{
+  "schema": "atlas_manual_position_limit_review_v1",
+  "checked_at": "2026-12-01T04:42:58.742518+00:00",
+  "finding": "max_open_trades counts all open positions on the configured symbol, including manual positions. It is not an autonomous-trade counter.",
+  "active_policy": {
+    "symbol": "XAUUSD",
+    "limit": 2,
+    "scope": "all_positions_on_configured_symbol",
+    "changed": false,
+    "scope_choice": "Awaiting explicit operator selection before changing to an Atlas-only cap."
+  },
+  "changes": [
+    "Publish broker-snapshot ownership counts, bound to the same decision ID: total, Atlas-managed and manual/other.",
+    "Dashboard names the shared symbol position limit and explains which positions consume it; ownership breakdown remains visible in Account & risk.",
+    "Treat an unavailable broker position inventory as unknown and block new entries, rather than converting the read failure into a flat account.",
+    "Capture the ownership explanation with the decision archive. No trade management or autonomous attribution rules changed."
+  ],
+  "classification_limit": "Atlas-managed means configured magic plus recognized Atlas comment. Ownership tags alone do not prove autonomous strategy entry. Other positions may be manual or another EA.",
+  "verification": {
+    "regression_tests_passed": 168,
+    "focused_checks_passed": 12,
+    "javascript_syntax": "passed",
+    "api_decision_record": {
+      "verified": true,
+      "decision_id": "1c2766c1a4824ec683f8f5efaef45d45",
+      "errors": [],
+      "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+    },
+    "position_exposure": {
+      "atlas_managed_positions": 0,
+      "available": true,
+      "decision_id": "1c2766c1a4824ec683f8f5efaef45d45",
+      "limit": 2,
+      "manual_or_other_positions": 0,
+      "policy": "Manual and other positions consume the shared symbol limit. Ownership tags do not prove autonomous entry.",
+      "scope": "all_positions_on_configured_symbol",
+      "symbol": "XAUUSD",
+      "total_positions": 0
+    },
+    "backend_updated_at": "2026-12-01T04:42:42.159762+00:00",
+    "current_primary_blocker": {
+      "code": "volatility_protection",
+      "detail": "Risk guard active: Volatility protection active: extreme volatility regime; new entries paused. No trade executed.",
+      "lane": "market"
+    },
+    "desktop_reported_ready": true,
+    "dashboard_asset": "20261201-02",
+    "deployment": "Exact configured demo account, connected and zero positions/pending orders before backend restart; idle process states observed. Desktop refreshed."
+  },
+  "orders_sent_by_maintenance": 0,
+  "manual_positions_closed_or_modified_by_maintenance": 0,
+  "risk_limit_increased": false,
+  "manual_exposure_ignored": false,
+  "limitations": [
+    "Broker positions were zero at inspection; the exact historical ownership breakdown in the screenshot was not reconstructed.",
+    "Clearing this position-cap blocker does not bypass volatility, H1, timing, session, conviction or ExecutionGate checks."
+  ]
+}
