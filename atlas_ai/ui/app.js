@@ -913,7 +913,8 @@ function renderDecisionAnalysis(view) {
   renderDetailList(
     "setup-radar-timing",
     [
-      `State: ${compactText(timingEngine.state, "wait")}`,
+      `Setup radar (advisory): ${compactText(timingEngine.state, "wait")}`,
+      `Selected candidate timing gate: ${(view.timing_discipline || {}).passed === true ? "passed; remaining gates apply" : (view.timing_discipline || {}).next_condition || "not confirmed"}`,
       `Waiting for: ${Array.isArray(timingEngine.waiting_for) && timingEngine.waiting_for.length ? timingEngine.waiting_for.join(", ") : "existing gates"}`,
       compactText(timingEngine.summary, ""),
     ].filter(Boolean),
@@ -1215,7 +1216,7 @@ function entryWaitingSummary(status) {
     if (missing.has("fresh_entry_or_retest")) needs.push("a fresh entry or retest");
     if (missing.has("strong_or_turning_m1_momentum")) needs.push(`${(timing.observed || (timing.structured_result || {}).observed || {}).entry_timeframe || data.timeframe || "Entry-timeframe"} momentum`);
     if (missing.has("visual_confirmation")) needs.push("chart confirmation");
-    const detail = needs.length ? `Waiting for ${needs.join(", ")}.` : "Waiting for the entry checks to pass.";
+    const detail = timing.next_condition || (needs.length ? `Waiting for ${needs.join(", ")}.` : "Waiting for the entry checks to pass.");
     return { headline: "Entry timing", detail, next: "Atlas will check the next market update." };
   }
   const message = String(data.message || "").toLowerCase();
@@ -2944,6 +2945,10 @@ function renderStatus(s, runtime) {
 
     const simpleDecision = operatorDecisionSummary(view);
     decision.textContent = simpleDecision ? `${simpleDecision.headline}. ${simpleDecision.detail}` : (view.message || "No message");
+    const setupReview = view.timing_candidate_review || {};
+    const setupObservation = setupReview.selected_setup || {};
+    setText("timing-setup-observation", setupObservation.next_condition
+      ? `Research setup (no trading authority): ${setupObservation.next_condition} Alternatives passing timing and H1: ${setupReview.alternative_timing_and_H1_passes ?? 0}; remaining gates still apply.` : "");
     setText("decision-technical", view.message || "No message");
     gemini.textContent = compactGeminiNote(view.gemini_note);
     const updatedAt = view.updated_at ? new Date(view.updated_at).toLocaleString("en-ZA", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "-";

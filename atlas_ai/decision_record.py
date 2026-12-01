@@ -64,7 +64,7 @@ def bind_record(status, cycle):
     for name in ("decision_trace", "decision_analysis", "context_snapshot", "decision_explanation",
                  "pre_trade_memo", "chart_features", "signal_generation", "higher_timeframe",
                  "timing_discipline", "setup_hunter", "setup_quality_observation", "smc_composite",
-                 "market", "trader_cognition", "shadow_advice", "contextual_ranking", "conviction_adjustment",
+                 "market", "trader_cognition", "shadow_advice", "contextual_ranking", "conviction_adjustment", "timing_candidate_review",
                  "setup_quality_filter", "meta_model", "execution_gate"):
         if isinstance(status.get(name), dict):
             status[name]["decision_id"] = cycle["decision_id"]

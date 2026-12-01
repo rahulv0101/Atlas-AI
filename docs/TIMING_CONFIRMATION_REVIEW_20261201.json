@@ -1,0 +1,178 @@
+{
+  "state": "completed_research_only",
+  "results": {
+    "discovery": {
+      "baseline": {
+        "trades": 30,
+        "wins": 8,
+        "net_cash": -175.7007286000371,
+        "return_fraction": -0.01757007286000367,
+        "profit_factor": 0.5433184446856298,
+        "max_drawdown": 0.01757007286000371,
+        "max_drawdown_r": 9.902764140547273,
+        "mean_net_r": -0.33009213801824244,
+        "rejections": {
+          "pilot_setup_family": 175,
+          "timing_discipline": 2415,
+          "higher_timeframe_confluence": 1815,
+          "near_session_close_no_new_trades": 164,
+          "outside_active_session": 558,
+          "near_session_open_no_new_trades": 32,
+          "max_consecutive_losses_reached": 603,
+          "volatility_protection": 4
+        },
+        "full_live_policy_parity": false,
+        "broker_eligible": false,
+        "orders_sent": 0,
+        "strict_evidence_mode": false,
+        "review": {
+          "passed": false,
+          "reasons": [
+            "no_positive_mean_net_R",
+            "profit_factor_below_1_1",
+            "drawdown_above_6R"
+          ]
+        }
+      },
+      "momentum_retest_candidate": {
+        "trades": 30,
+        "wins": 8,
+        "net_cash": -195.20736540002872,
+        "return_fraction": -0.01952073654000286,
+        "profit_factor": 0.5171005791945662,
+        "max_drawdown": 0.019520736540002873,
+        "max_drawdown_r": 10.86885109706847,
+        "mean_net_r": -0.362295036568949,
+        "rejections": {
+          "pilot_setup_family": 173,
+          "timing_discipline": 2316,
+          "higher_timeframe_confluence": 1809,
+          "near_session_close_no_new_trades": 161,
+          "outside_active_session": 558,
+          "near_session_open_no_new_trades": 32,
+          "max_consecutive_losses_reached": 713,
+          "volatility_protection": 4
+        },
+        "full_live_policy_parity": false,
+        "broker_eligible": false,
+        "orders_sent": 0,
+        "strict_evidence_mode": false,
+        "review": {
+          "passed": false,
+          "reasons": [
+            "no_positive_mean_net_R",
+            "profit_factor_below_1_1",
+            "drawdown_above_6R"
+          ]
+        }
+      }
+    },
+    "separate_validation": {
+      "baseline": {
+        "trades": 24,
+        "wins": 6,
+        "net_cash": -202.27563459990233,
+        "return_fraction": -0.020227563459990217,
+        "profit_factor": 0.33406365730847676,
+        "max_drawdown": 0.020227563459990234,
+        "max_drawdown_r": 12.703482308608736,
+        "mean_net_r": -0.5293117628586973,
+        "rejections": {
+          "near_session_open_no_new_trades": 19,
+          "timing_discipline": 1984,
+          "volatility_protection": 15,
+          "higher_timeframe_confluence": 1963,
+          "near_session_close_no_new_trades": 150,
+          "outside_active_session": 560,
+          "pilot_setup_family": 134,
+          "max_consecutive_losses_reached": 905,
+          "open_position": 3
+        },
+        "full_live_policy_parity": false,
+        "broker_eligible": false,
+        "orders_sent": 0,
+        "strict_evidence_mode": false,
+        "review": {
+          "passed": false,
+          "reasons": [
+            "fewer_than_30_trades",
+            "no_positive_mean_net_R",
+            "profit_factor_below_1_1",
+            "drawdown_above_6R"
+          ]
+        }
+      },
+      "momentum_retest_candidate": {
+        "trades": 24,
+        "wins": 6,
+        "net_cash": -202.27563459990233,
+        "return_fraction": -0.020227563459990217,
+        "profit_factor": 0.33406365730847676,
+        "max_drawdown": 0.020227563459990234,
+        "max_drawdown_r": 12.703482308608736,
+        "mean_net_r": -0.5293117628586973,
+        "rejections": {
+          "near_session_open_no_new_trades": 19,
+          "timing_discipline": 1980,
+          "volatility_protection": 19,
+          "higher_timeframe_confluence": 1963,
+          "near_session_close_no_new_trades": 150,
+          "outside_active_session": 560,
+          "pilot_setup_family": 134,
+          "max_consecutive_losses_reached": 905,
+          "open_position": 3
+        },
+        "full_live_policy_parity": false,
+        "broker_eligible": false,
+        "orders_sent": 0,
+        "strict_evidence_mode": false,
+        "review": {
+          "passed": false,
+          "reasons": [
+            "fewer_than_30_trades",
+            "no_positive_mean_net_R",
+            "profit_factor_below_1_1",
+            "drawdown_above_6R"
+          ]
+        }
+      }
+    }
+  },
+  "audits": {
+    "discovery": {
+      "baseline": {},
+      "momentum_retest_candidate": {
+        "waiting_retest": 83,
+        "expired": 94,
+        "waiting_break": 29,
+        "waiting_momentum": 13,
+        "invalidated": 25,
+        "unavailable": 4,
+        "confirmed": 1
+      }
+    },
+    "separate_validation": {
+      "baseline": {},
+      "momentum_retest_candidate": {
+        "waiting_break": 18,
+        "waiting_retest": 102,
+        "waiting_momentum": 14,
+        "expired": 90,
+        "invalidated": 23,
+        "confirmed": 4
+      }
+    }
+  },
+  "historical_review_passed": false,
+  "live_activated": false,
+  "broker_eligible": false,
+  "orders_sent": 0,
+  "protocol_sha256": "9a5d8a3f632631e229c593fa2f6f27ff701eec80e385e794f30c54bd4bfcff04",
+  "limitations": [
+    "Disjoint historical periods have been inspected before; they are not blind holdout data.",
+    "Partial shared policy replay: external macro/news, live learned state, operator approvals and real broker execution are not reconstructed.",
+    "Existing signal streams are held fixed. Gold retest evidence translation is applied identically in both lanes.",
+    "Only momentum_continuation gains the proposed first-retest rule; ranking and all remaining replay gates are unchanged.",
+    "No automatic promotion. Fresh demo observation and full gate review are required even if historical criteria pass."
+  ]
+}

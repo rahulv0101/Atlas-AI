@@ -1,0 +1,87 @@
+{
+  "schema": "atlas_timing_confirmation_delivery_v1",
+  "checked_at": "2026-12-01T04:33:15.500051+00:00",
+  "implemented": [
+    "Closed-M5 reconstruction tracks breakout, level, first retest, one subsequent confirmation candle, expiry, breach and consumed confirmation.",
+    "New momentum_continuation timing profile requires its original signal to regenerate on the same candle frame plus a structural retest and directional close. It is a research-only hypothesis.",
+    "Existing gold_breakout_retest verified-evidence translation remains unchanged. Other strategies retain their existing timing rules.",
+    "Every active directional candidate is audited with its own chart features, original timing check and H1 direction. The audit does not select an alternative or evaluate all remaining gates.",
+    "Dashboard separates the advisory setup radar from the selected timing gate; shows exact missing M5 conditions and research level/state.",
+    "Forward candidate observations are registered to the account and method hashes, deduplicated by closed candle and backend instance, capped at 20000 rows and bounded by the original December 10 deadline."
+  ],
+  "fixed_research_rules": {
+    "version": "m5_timing_setup_v1",
+    "lookback": 5,
+    "max_break_age": 3,
+    "break_body_fraction": 0.55,
+    "break_range_atr": 0.75,
+    "touch_buffer_atr": 0.1,
+    "breach_atr": 0.25,
+    "confirmation_body_fraction": 0.4,
+    "confirmation_close_outer_fraction": 0.35,
+    "clearance_atr": 0.05,
+    "max_entry_distance_atr": 1.0,
+    "confirmation_bars_after_touch": 1,
+    "supported_candidate": "momentum_continuation",
+    "authority": "research_only"
+  },
+  "activation": {
+    "new_timing_rule_active": false,
+    "historical_review_passed": false,
+    "reason": "The fixed hypothesis failed historical acceptance; keep the unchanged live entry policy.",
+    "automatic_activation_possible": false,
+    "risk_limits_changed": false,
+    "H1_requirement_changed": false,
+    "live_candidate_selection_changed": false,
+    "orders_forced": 0
+  },
+  "historical_report": "docs/TIMING_CONFIRMATION_REVIEW_20261201.json",
+  "forward_observation": {
+    "started_at": "2026-12-01T04:24:46.382265+00:00",
+    "deadline": "2026-12-10T19:51:19.852433+00:00",
+    "observations": 2,
+    "keys_unique": true,
+    "scope": "Candidate-bearing candles only; recorded before the final decision outcome. Timing/H1 passes are not executable trades or paper profitability. Join later outcomes by decision ID; unresolved gates stay unknown."
+  },
+  "verification": {
+    "regression_tests_passed": 224,
+    "followup_checks_passed": 25,
+    "javascript_syntax_check": "passed",
+    "runtime_build": {
+      "build_id": "3e7622a506638b0dc026b64d523efaa5387638e5baac7e4cb8a0e4dd3884bc08",
+      "source_sha256": "83aaa176755bbd3baa747cf5968fb3e18a2908932ab0444b4f917ec23e106557",
+      "settings_sha256": "34d8756c89a0ece17946b12633ded06fdf77d49ec7aaf06b6342686a5d16aab2",
+      "account_scope": "cd3a714a91de0e08a807033ea456a0c3a0392d847b26868ebad90f7b1d8b7ff5",
+      "instance_id": "f1815be82e0841e789984287b905809b",
+      "pid": 15036,
+      "started_at_utc": "2026-12-01T04:25:21.015899+00:00"
+    },
+    "api_decision_record": {
+      "verified": true,
+      "decision_id": "2e90475016ab410997620d9a93dc7c4c",
+      "errors": [],
+      "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+    },
+    "api_shadow_mode": "read_only_shadow",
+    "current_next_condition": "Waiting for a closed-M5 pullback or strategy-verified retest at a valid entry location, strong or turning M5 candle momentum.",
+    "current_setup_state": "expired",
+    "desktop_reported_ready": true,
+    "dashboard_asset": "20261201-01",
+    "audit_benchmark": {
+      "candidates": 2,
+      "milliseconds": 44.7,
+      "scope": "One measured read-only broker-candle check, not a latency guarantee."
+    },
+    "deployment": "Matching configured demo, connected and account flat with no pending orders; backend and acceptance supervisor replaced at observed idle points. Frontend reloaded."
+  },
+  "limitations": [
+    "Disjoint historical periods have been inspected before; they are not blind holdout data.",
+    "Partial shared policy replay: external macro/news, live learned state, operator approvals and real broker execution are not reconstructed.",
+    "Existing signal streams are held fixed. Gold retest evidence translation is applied identically in both lanes.",
+    "Only momentum_continuation gains the proposed first-retest rule; ranking and all remaining replay gates are unchanged.",
+    "No automatic promotion. Fresh demo observation and full gate review are required even if historical criteria pass.",
+    "Natural entry, observed protection and exit of the deployed build remain separately pending.",
+    "The baseline also loses money in these modeled periods. This change does not establish profitability or fix stop/target geometry.",
+    "The setup tracker is reconstructed from closed candles; it does not infer order flow or guarantee a retest will occur."
+  ]
+}

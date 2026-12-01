@@ -5660,6 +5660,19 @@ class AtlasTrader:
             )
             status["entry_location_resolution"] = resolution
         status["timing_discipline"] = self._timing_discipline_snapshot(chosen, timing_context, status)
+        from atlas_ai.analysis.timing_setup import next_live_condition
+        status["timing_discipline"]["next_condition"] = next_live_condition(status["timing_discipline"])
+        # A bounded observation only: never replaces chosen or modifies a gate.
+        if top_down and self.settings.timeframe == "M5":
+            try:
+                from atlas_ai.analysis.timing_candidate_review import review, record
+                status["timing_candidate_review"] = review(self, signals, df, status, self._decision_as_of.isoformat())
+                from atlas_ai.decision_record import bind_record
+                bind_record(status, self._decision_cycle)
+                status["timing_candidate_review"]["recording"] = record(self.settings, status, status["timing_candidate_review"])
+            except Exception as exc:
+                status["timing_candidate_review"] = {"state":"evidence_unavailable", "reason":type(exc).__name__,
+                    "selection_changed":False,"broker_eligible":False,"orders_sent":0}
         safety_lock_was_active = bool(guard_state.get("safety_lock_active", False))
         safety_layer = self._evaluate_safety_layer(
             snapshot=snapshot,

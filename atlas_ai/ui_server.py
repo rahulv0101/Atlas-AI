@@ -845,6 +845,7 @@ def _build_compact_status_payload(
         "setup_execution_handoff": setup_execution_handoff,
         "signal_selection_review": signal_selection_review,
         "learning_critic": learning_critic,
+        "timing_candidate_review": status_payload.get("timing_candidate_review", {}),
         "loss_learning_review": loss_learning_review,
         "learning_lanes": learning_lanes,
         "cognitive_state": {
