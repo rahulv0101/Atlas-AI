@@ -85,8 +85,28 @@ def entry_gate(context, side):
     valid = (context.get("policy") == POLICY and context.get("entry_timeframe") == "M5"
              and context.get("closed_candles_only") is True)
     passed = valid and not missing
+    h1_bias=details.get('H1','unknown')
+    h1_status=evidence.get('H1',{}).get('status','unavailable')
+    confirmation_state=('confirmed' if passed else 'invalid_context' if not valid else
+        'unavailable' if h1_status!='available' else 'neutral' if h1_bias=='flat' else
+        'opposed' if h1_bias in {'buy','sell'} else 'unknown_direction')
     return {"passed": passed, "policy": POLICY, "side": side,
+            "confirmation_state":confirmation_state,"H1_direction":h1_bias,"H1_evidence_status":h1_status,
             "nonconfirming_timeframes": missing, "supporting_timeframes": supporters,
             "context_only_timeframes": ["D1", "H4", "M15"], "requirement": "H1 direction matches M5 entry",
             "reason": ("h1_direction_confirms_m5" if passed else
                        "higher_timeframe_confluence_required" if valid else "invalid_confluence_context")}
+
+
+def entry_gate_message(result):
+    """Explain the unchanged gate without conflating opposition with missing data."""
+    side=str(result.get('side','unknown')).upper();state=result.get('confirmation_state')
+    prefix=f'H1 direction required for M5 {side}: '
+    if state=='confirmed':return f'H1 direction confirms M5 {side}; remaining entry checks still apply.'
+    if state=='opposed':
+        direction=str(result['H1_direction']).upper()
+        return prefix+f'H1 is {direction}, opposing this {side} candidate. Waiting for an M5 {direction} setup aligned with H1 or a change in H1 direction. Remaining entry checks still apply.'
+    if state=='neutral':return prefix+'H1 is neutral. Waiting for a directional H1 bias that matches the M5 entry.'
+    if state=='unavailable':return prefix+'H1 candle evidence is unavailable. Waiting for fresh, verified closed-H1 data.'
+    if state=='unknown_direction':return prefix+'H1 data is available but its direction is undetermined. Waiting for a valid directional H1 bias.'
+    return prefix+'the H1/M5 evidence contract is invalid; waiting for valid closed-candle evidence.'

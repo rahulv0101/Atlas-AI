@@ -847,6 +847,7 @@ def _build_compact_status_payload(
         "learning_critic": learning_critic,
         "timing_candidate_review": status_payload.get("timing_candidate_review", {}),
         "position_exposure": status_payload.get("position_exposure", {}),
+        "session_clock_comparison": status_payload.get("session_clock_comparison", {}),
         "loss_learning_review": loss_learning_review,
         "learning_lanes": learning_lanes,
         "cognitive_state": {
@@ -874,7 +875,7 @@ def _build_compact_status_payload(
         "loss_to_win_playbook": dict(status_payload.get("loss_to_win_playbook", {}) or {}),
         "winner_playbook": dict(status_payload.get("winner_playbook", {}) or {}),
         "learning_loop": _build_learning_loop_status(store),
-        "research_progress": load_research_progress(store.base),
+        "research_progress": load_research_progress(store.base, defer_startup=True),
         "visual_chart_read": dict(visual_chart_read or {}),
         "visual_evidence_alignment": evidence_alignment,
         "distance_unit_review": dict(status_payload.get("distance_unit_review", {}) or {}),
@@ -974,8 +975,10 @@ def _build_compact_status_payload(
         "daily_profit_objective": dict(status_payload.get("daily_profit_objective", {}) or {}),
         "timing_discipline": {
             key: dict(status_payload.get("timing_discipline", {}) or {}).get(key)
-            for key in ("decision_id", "decision_ref", "hard_block", "missing", "passed", "detail", "observed", "evidence_alignment")
+            for key in ("decision_id", "decision_ref", "hard_block", "missing", "passed", "detail", "next_condition", "observed", "evidence_alignment")
         } if status_payload.get("timing_discipline") else {},
+        "timing_readiness": dict(status_payload.get("timing_readiness", {}) or {}),
+        "entry_location_resolution": dict(status_payload.get("entry_location_resolution", {}) or {}),
         "system_health": {
             "effective_mode": effective_mode,
             "effective_mode_label": effective_mode_label,

@@ -73,14 +73,18 @@ class DayTradingSessionControl:
 
     @staticmethod
     def _to_local(now_utc: datetime, tz_name: str) -> datetime:
+        if now_utc.tzinfo is None:now_utc=now_utc.replace(tzinfo=timezone.utc)
         return now_utc.astimezone(ZoneInfo(tz_name))
 
     @staticmethod
     def _minutes_between(a: datetime, b: datetime) -> int:
-        return int((b - a).total_seconds() // 60)
+        a=a.replace(tzinfo=timezone.utc) if a.tzinfo is None else a
+        b=b.replace(tzinfo=timezone.utc) if b.tzinfo is None else b
+        return int((b.astimezone(timezone.utc) - a.astimezone(timezone.utc)).total_seconds() // 60)
 
     @staticmethod
     def _today_key(now_utc: datetime, tz_name: str) -> str:
+        if now_utc.tzinfo is None:now_utc=now_utc.replace(tzinfo=timezone.utc)
         try:
             return now_utc.astimezone(ZoneInfo(tz_name)).date().isoformat()
         except Exception:
@@ -92,7 +96,8 @@ class DayTradingSessionControl:
         start_dt = local_now.replace(hour=sh, minute=sm, second=0, microsecond=0)
         end_dt = local_now.replace(hour=eh, minute=em, second=0, microsecond=0)
         if end_dt <= start_dt:
-            end_dt = end_dt + timedelta(days=1)
+            if local_now <= end_dt:start_dt=start_dt-timedelta(days=1)
+            else:end_dt = end_dt + timedelta(days=1)
         return start_dt, end_dt
 
     def _effective_close_dt(self, local_now: datetime, session: SessionWindow, default_end: datetime) -> tuple[datetime, str]:
@@ -103,6 +108,8 @@ class DayTradingSessionControl:
         try:
             hh, mm = self._parse_hhmm(str(overrides[day_key]))
             close_dt = local_now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+            if default_end.date()>local_now.date() and close_dt<=local_now:
+                close_dt+=timedelta(days=1)
             if close_dt <= local_now.replace(hour=0, minute=0, second=0, microsecond=0):
                 close_dt = default_end
             return close_dt, "early_close"
@@ -184,15 +191,15 @@ class DayTradingSessionControl:
                 self._last_timezone_error = s.timezone_name
                 continue
 
-            if local_now.weekday() not in set(s.weekdays):
+            start_dt, end_dt = self._resolve_window_bounds(local_now, s)
+            if start_dt.weekday() not in set(s.weekdays):
                 continue
-            if local_now.date().isoformat() in set(s.holidays):
+            if start_dt.date().isoformat() in set(s.holidays):
                 saw_holiday = True
                 last_holiday_tz = s.timezone_name
                 continue
 
-            start_dt, end_dt = self._resolve_window_bounds(local_now, s)
-            close_dt, close_mode = self._effective_close_dt(local_now, s, end_dt)
+            close_dt, close_mode = self._effective_close_dt(start_dt, s, end_dt)
             if close_mode == "invalid_early_close_override":
                 return self._closed_decision(
                     reason="session_calendar_unknown",
@@ -261,6 +268,7 @@ class DayTradingSessionControl:
 
     def maybe_reset_new_day(self, now: datetime | None = None) -> bool:
         ts = now or datetime.now(timezone.utc)
+        if ts.tzinfo is None:ts=ts.replace(tzinfo=timezone.utc)
         reset_tz = self._sessions[0].timezone_name if self._sessions else "UTC"
         key = self._today_key(ts, reset_tz)
         if key == self._day_key:
@@ -283,6 +291,7 @@ class DayTradingSessionControl:
         opening_new_trade: bool = True,
     ) -> SessionDecision:
         ts = now or datetime.now(timezone.utc)
+        if ts.tzinfo is None:ts=ts.replace(tzinfo=timezone.utc)
         self.maybe_reset_new_day(now=ts)
         base = self._detect_session(ts)
 

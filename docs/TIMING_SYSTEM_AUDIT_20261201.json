@@ -1,0 +1,434 @@
+{
+  "schema": "atlas_full_timing_audit_v1",
+  "checked_at": "2026-12-01T11:22:55.681611+00:00",
+  "live_probe": {
+    "schema": "atlas_timing_system_audit_v1",
+    "checked_at": "2026-12-01T11:17:09.122047+00:00",
+    "checked_at_sast": "2026-12-01T13:17:09.122047+02:00",
+    "stored_decision": {
+      "updated_at": "2026-12-01T11:15:55.226412+00:00",
+      "validation": {
+        "verified": true,
+        "decision_id": "76773e18a11942d480485e370ab1f0bd",
+        "errors": [],
+        "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+      },
+      "decision_id": "76773e18a11942d480485e370ab1f0bd",
+      "action": "blocked",
+      "message": "H1 direction required for M5 BUY: H1 is SELL, opposing this BUY candidate. Waiting for an M5 SELL setup aligned with H1 or a change in H1 direction. Remaining entry checks still apply.",
+      "timeframe": "M5",
+      "timing_missing": [
+        "tradable_location",
+        "strong_or_turning_m1_momentum"
+      ],
+      "H1_gate": {
+        "passed": false,
+        "policy": "top_down_h1_direction_m5_entry_v3",
+        "side": "buy",
+        "confirmation_state": "opposed",
+        "H1_direction": "sell",
+        "H1_evidence_status": "available",
+        "nonconfirming_timeframes": [
+          "H1"
+        ],
+        "supporting_timeframes": [],
+        "context_only_timeframes": [
+          "D1",
+          "H4",
+          "M15"
+        ],
+        "requirement": "H1 direction matches M5 entry",
+        "reason": "higher_timeframe_confluence_required"
+      },
+      "candle_cutoffs": {
+        "D1": {
+          "timeframe": "D1",
+          "last_open_utc": "2026-11-29T22:00:00+00:00",
+          "last_close_utc": "2026-11-30T22:00:00+00:00",
+          "bars": 89,
+          "fields": [
+            "open",
+            "high",
+            "low",
+            "close",
+            "tick_volume",
+            "spread",
+            "real_volume"
+          ],
+          "candles_sha256": "ad419a897f610621ce62bd08177786d36116738ed267527f806f643a06b99e1e",
+          "timestamp_basis": "UTC"
+        },
+        "H4": {
+          "timeframe": "H4",
+          "last_open_utc": "2026-12-01T06:00:00+00:00",
+          "last_close_utc": "2026-12-01T10:00:00+00:00",
+          "bars": 89,
+          "fields": [
+            "open",
+            "high",
+            "low",
+            "close",
+            "tick_volume",
+            "spread",
+            "real_volume"
+          ],
+          "candles_sha256": "e2b0e06770f970b7c0a9caf3268011b07d375a86958d98dd45e842d81b87b09c",
+          "timestamp_basis": "UTC"
+        },
+        "H1": {
+          "timeframe": "H1",
+          "last_open_utc": "2026-12-01T10:00:00+00:00",
+          "last_close_utc": "2026-12-01T11:00:00+00:00",
+          "bars": 89,
+          "fields": [
+            "open",
+            "high",
+            "low",
+            "close",
+            "tick_volume",
+            "spread",
+            "real_volume"
+          ],
+          "candles_sha256": "70d04f5758d030df55a24a00dcc60c281fe9cad847f365e20ff66de807584265",
+          "timestamp_basis": "UTC"
+        },
+        "M15": {
+          "timeframe": "M15",
+          "last_open_utc": "2026-12-01T11:00:00+00:00",
+          "last_close_utc": "2026-12-01T11:15:00+00:00",
+          "bars": 89,
+          "fields": [
+            "open",
+            "high",
+            "low",
+            "close",
+            "tick_volume",
+            "spread",
+            "real_volume"
+          ],
+          "candles_sha256": "57bd29c3ba0ed2d45eb51e4bca4e06d1e1d23004e4438dbdf16f8aea2a3bf215",
+          "timestamp_basis": "UTC"
+        },
+        "M5": {
+          "timeframe": "M5",
+          "last_open_utc": "2026-12-01T11:10:00+00:00",
+          "last_close_utc": "2026-12-01T11:15:00+00:00",
+          "bars": 1199,
+          "fields": [
+            "open",
+            "high",
+            "low",
+            "close",
+            "tick_volume",
+            "spread",
+            "real_volume"
+          ],
+          "candles_sha256": "2d68a68e09584d3e4bda2ef9d3c60d9434f7cc2e06dc8b685f9eb5d13136f780",
+          "timestamp_basis": "UTC"
+        }
+      }
+    },
+    "session_definition_comparison": [
+      {
+        "at_utc": "2026-12-01T07:30:00+00:00",
+        "timing_bucket": "london",
+        "default_execution_calendar": "none",
+        "calendar_allows_entry": false,
+        "reason": "outside_active_session"
+      },
+      {
+        "at_utc": "2026-12-01T13:15:00+00:00",
+        "timing_bucket": "new_york",
+        "default_execution_calendar": "london",
+        "calendar_allows_entry": true,
+        "reason": ""
+      },
+      {
+        "at_utc": "2026-12-01T20:30:00+00:00",
+        "timing_bucket": "late_us",
+        "default_execution_calendar": "new_york",
+        "calendar_allows_entry": true,
+        "reason": ""
+      },
+      {
+        "at_utc": "2026-07-01T07:30:00+00:00",
+        "timing_bucket": "london",
+        "default_execution_calendar": "london",
+        "calendar_allows_entry": true,
+        "reason": ""
+      }
+    ],
+    "retained_policy_findings": [
+      "Legacy timing/session-scoring buckets are fixed UTC; execution sessions use timezone-aware calendars. Labels can disagree. Active buckets have not been silently changed.",
+      "First matching execution session wins during overlapping sessions; a close buffer can block while another session is open.",
+      "Opening buffers use inclusive whole-minute boundaries: a configured zero still blocks the first opening minute. This existing policy is retained.",
+      "M5 closed-bar extraction permits up to two frame durations of elapsed age; shadow structural setup tracking requires the latest completed M5 frame. These are distinct contracts.",
+      "UI freshness permits up to eight frame durations; execution submission separately checks cycle/tick ages (120 seconds by default). Fresh UI data is not execution approval."
+    ],
+    "native_probe": {
+      "state": "matching_demo_read_only_probe",
+      "checked_at": "2026-12-01T11:17:09.168680+00:00",
+      "broker_timezone": "Europe/Athens",
+      "raw_tick_wall_epoch": 1796131028,
+      "normalized_tick_utc": "2026-12-01T11:17:08+00:00",
+      "tick_age_seconds": 1.16868,
+      "apparent_raw_offset_seconds": 7199,
+      "cutoff_utc": "2026-12-01T11:17:09.180712+00:00",
+      "M5_candles": {
+        "timeframe": "M5",
+        "last_open_utc": "2026-12-01T11:10:00+00:00",
+        "last_close_utc": "2026-12-01T11:15:00+00:00",
+        "bars": 1199,
+        "fields": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "tick_volume",
+          "spread",
+          "real_volume"
+        ],
+        "candles_sha256": "2d68a68e09584d3e4bda2ef9d3c60d9434f7cc2e06dc8b685f9eb5d13136f780",
+        "timestamp_basis": "UTC"
+      },
+      "H1_direction": "sell",
+      "H1_buy_gate": {
+        "passed": false,
+        "policy": "top_down_h1_direction_m5_entry_v3",
+        "side": "buy",
+        "confirmation_state": "opposed",
+        "H1_direction": "sell",
+        "H1_evidence_status": "available",
+        "nonconfirming_timeframes": [
+          "H1"
+        ],
+        "supporting_timeframes": [],
+        "context_only_timeframes": [
+          "D1",
+          "H4",
+          "M15"
+        ],
+        "requirement": "H1 direction matches M5 entry",
+        "reason": "higher_timeframe_confluence_required"
+      },
+      "H1_sell_gate": {
+        "passed": true,
+        "policy": "top_down_h1_direction_m5_entry_v3",
+        "side": "sell",
+        "confirmation_state": "confirmed",
+        "H1_direction": "sell",
+        "H1_evidence_status": "available",
+        "nonconfirming_timeframes": [],
+        "supporting_timeframes": [
+          "H1"
+        ],
+        "context_only_timeframes": [
+          "D1",
+          "H4",
+          "M15"
+        ],
+        "requirement": "H1 direction matches M5 entry",
+        "reason": "h1_direction_confirms_m5"
+      },
+      "context_status": {
+        "D1": {
+          "status": "available",
+          "bias": "sell",
+          "last_closed_bar_utc": "2026-11-29T22:00:00+00:00",
+          "reason": null
+        },
+        "H4": {
+          "status": "available",
+          "bias": "buy",
+          "last_closed_bar_utc": "2026-12-01T06:00:00+00:00",
+          "reason": null
+        },
+        "H1": {
+          "status": "available",
+          "bias": "sell",
+          "last_closed_bar_utc": "2026-12-01T10:00:00+00:00",
+          "reason": null
+        },
+        "M15": {
+          "status": "available",
+          "bias": "buy",
+          "last_closed_bar_utc": "2026-12-01T11:00:00+00:00",
+          "reason": null
+        }
+      },
+      "freshness": {
+        "status_age_ms": 0.0,
+        "is_stale": false,
+        "market_data_ages_ms": {
+          "latest_tick_utc": 1405.25,
+          "latest_bar_utc": 129405.26
+        },
+        "market_data_reasons": []
+      },
+      "open_positions": 0,
+      "pending_orders": 0
+    },
+    "broker_eligible": false,
+    "orders_sent": 0,
+    "scope": "Stored decision and independent native probe have separate timestamps; this is not an atomic replay or proof of profitability."
+  },
+  "repairs": [
+    "H1 agreement logic is unchanged; messages now distinguish opposing, neutral, unavailable, undetermined and invalid H1 evidence.",
+    "Timing readiness is derived from the final authoritative timing result after any existing verified Gold retest translation; previous learning-lesson status is retained separately.",
+    "Shared historical decisions now apply the same existing Gold retest translation as live. Cache reuse requires an explicit candle-frame namespace.",
+    "Custom overnight sessions use their start-day weekday/holiday/early-close calendar. Elapsed minutes cross DST using UTC; naive legacy session inputs are explicitly UTC.",
+    "Timing readiness, retest resolution and session-clock comparison carry the scan decision reference. Compact responses retain readiness, retest resolution and the precise next condition.",
+    "The first already-cached OS boot-clock query now warms asynchronously for compact status; startup proof remains false/pending while it runs.",
+    "The legacy M1 timing harness explicitly declares that it is not validation of the deployed H1/M5 pipeline."
+  ],
+  "unchanged_live_rules": {
+    "entry_timeframe": "M5",
+    "required_direction_timeframe": "H1",
+    "context_only": [
+      "D1",
+      "H4",
+      "M15"
+    ],
+    "strong_momentum": "At least six of eight candle changes, latest body/range >= 0.55, nonzero average change.",
+    "generic_location": "Existing 20-bar range/trend heuristic. No generic structural override or new strategy activation.",
+    "risk_limits_changed": false,
+    "timing_thresholds_lowered": false,
+    "manual_position_cap_scope_changed": false
+  },
+  "material_policy_findings": [
+    "Legacy timing/session-scoring buckets are fixed UTC; execution sessions use timezone-aware calendars. Labels can disagree. Active buckets have not been silently changed.",
+    "First matching execution session wins during overlapping sessions; a close buffer can block while another session is open.",
+    "Opening buffers use inclusive whole-minute boundaries: a configured zero still blocks the first opening minute. This existing policy is retained.",
+    "M5 closed-bar extraction permits up to two frame durations of elapsed age; shadow structural setup tracking requires the latest completed M5 frame. These are distinct contracts.",
+    "UI freshness permits up to eight frame durations; execution submission separately checks cycle/tick ages (120 seconds by default). Fresh UI data is not execution approval."
+  ],
+  "service_incident": {
+    "last_saved_decision_before_outage": "2026-12-01T10:30:50.431675+00:00",
+    "finding": "Backend and HTTP server were absent while desktop remained alive. Missing processes were restored.",
+    "original_exit_cause": "Not established by the retained native log; no claimed crash-root-cause proof.",
+    "recovered_backend_instance": {
+      "build_id": "9686d31b74b1ebfe57cc0251dc5494a0706a1be28c833d120e13f55d090824b5",
+      "source_sha256": "25c3958643c2683426c332bd67e074c56f4309c4a57612f9305f00b2dfa4b034",
+      "settings_sha256": "34d8756c89a0ece17946b12633ded06fdf77d49ec7aaf06b6342686a5d16aab2",
+      "account_scope": "cd3a714a91de0e08a807033ea456a0c3a0392d847b26868ebad90f7b1d8b7ff5",
+      "instance_id": "b6ac6efd4f114e9fb332b3ff257dcbab",
+      "pid": 25844,
+      "started_at_utc": "2026-12-01T10:50:05.830518+00:00"
+    },
+    "automatic_recovery_test": "Controlled HTTP-server stop was recovered by the monitor; backend PID 25844 remained running.",
+    "recovery": {
+      "checked_at": "2026-12-01T11:22:14.531260+00:00",
+      "pid": 21168,
+      "services": {
+        "backend": {
+          "action": "healthy",
+          "process_running": true,
+          "pid": 25844,
+          "starts_last_hour": 0
+        },
+        "ui_server": {
+          "action": "healthy",
+          "process_running": true,
+          "pid": 2336,
+          "starts_last_hour": 2
+        }
+      },
+      "orders_sent": 0,
+      "broker_eligible": false
+    },
+    "operational_boundary": "Three starts per service per hour; missing services only. Running-but-stale processes are reported, never killed. Canonical execution sleep state, explicit shutdown marker and interface preference prevent unwanted restarts.",
+    "persistence": "Windows denied a separate Scheduled Task (Access is denied). A per-user Startup shortcut was installed; manual launch also ensures the monitor. Logon uses the independent shortcut outside the existing sign-in task ten-minute lifetime.",
+    "post_reboot_test_completed": false
+  },
+  "UI_timing_measurements": {
+    "cold_profile_before_seconds": 16.36,
+    "boot_lookup_within_profile_seconds": 10.47,
+    "cold_after_seconds": 3.859,
+    "warm_after_seconds": 2.828,
+    "final_compact_HTTP_seconds": 1.172,
+    "scope": "Single measurements under changing load, not a latency guarantee. OS boot lookup was already cached; this fix removes its initial wait from compact requests."
+  },
+  "live_consistency": {
+    "validation": {
+      "verified": true,
+      "decision_id": "d5c41aad891149f89f5ffdcdefdb2d34",
+      "errors": [],
+      "scope": "scan provenance only; separate runtime controls and historical evidence are not atomic"
+    },
+    "H1_gate": {
+      "H1_direction": "sell",
+      "H1_evidence_status": "available",
+      "confirmation_state": "opposed",
+      "context_only_timeframes": [
+        "D1",
+        "H4",
+        "M15"
+      ],
+      "nonconfirming_timeframes": [
+        "H1"
+      ],
+      "passed": false,
+      "policy": "top_down_h1_direction_m5_entry_v3",
+      "reason": "higher_timeframe_confluence_required",
+      "requirement": "H1 direction matches M5 entry",
+      "side": "buy",
+      "supporting_timeframes": []
+    },
+    "timing_passed": false,
+    "readiness_passed": false,
+    "next_condition_preserved": "Waiting for a closed-M5 pullback or strategy-verified retest at a valid entry location.",
+    "entry_resolution_present": true,
+    "session_comparison": {
+      "advisory_only": true,
+      "changes_entry_rules": false,
+      "decision_id": "d5c41aad891149f89f5ffdcdefdb2d34",
+      "decision_ref": {
+        "as_of_utc": "2026-12-01T11:21:51.308689+00:00",
+        "decision_id": "d5c41aad891149f89f5ffdcdefdb2d34",
+        "outcome_sha256": "aa7ec30855c2125a6b3277383cb7a52bbade5d3d41bc8ba3b97bfc303462311b",
+        "snapshot_sha256": "7d9f66f70d441d3e6e67892c894d724e1e390b85437ec335aca63ef78553fbcd"
+      },
+      "execution_calendar_checked_at": "2026-12-01T11:21:50.696575+00:00",
+      "execution_calendar_session": "london",
+      "execution_session_basis": "configured_timezone_aware_calendar",
+      "labels_agree": true,
+      "timing_session": "london",
+      "timing_session_basis": "legacy_fixed_UTC_hour_buckets"
+    },
+    "startup_state": {
+      "state": "pending_reboot",
+      "verified": false
+    },
+    "dashboard_asset": "20261201-03"
+  },
+  "frozen_observers": {
+    "cost_registration_and_sources_valid": true,
+    "timing_forward_sources_valid": true,
+    "timing_forward_deadline": "2026-12-10T19:51:19.852433+00:00",
+    "acceptance_checked_at": "2026-12-01T11:21:54.563564+00:00",
+    "current_build_natural_cycle_verified": false,
+    "cost_observer": {
+      "state": "existing_cost_observer_running",
+      "orders_sent": 0
+    },
+    "experiment_rules_reset": false
+  },
+  "tests": {
+    "core_final": 814,
+    "timing_reference_followups": 42,
+    "startup_UI_checks": 104,
+    "compact_field_checks": 15,
+    "broker_calendar_and_timed_exit_checks": 54,
+    "recovery_operator_and_startup_checks": 54,
+    "note": "These are overlapping test sets, not a count of unique tests. All listed runs passed. JavaScript syntax passed."
+  },
+  "remaining": [
+    "Fixed-UTC timing buckets still differ from timezone-aware execution sessions; changing the active policy requires a separately frozen comparison and explicit execution-policy choice.",
+    "Original service exit cause and post-reboot persistence remain unproven. The installed monitor handles missing services and alerts on running stale services.",
+    "A current-build natural entry/protection/exit and representative fill-cost calibration remain separate evidence requirements.",
+    "Software timing checks do not establish profitable strategies. The earlier bounded momentum timing candidate failed historical acceptance and remains inactive."
+  ],
+  "orders_sent_by_audit": 0,
+  "forced_trades": 0,
+  "broker_eligible": false
+}

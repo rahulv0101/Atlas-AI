@@ -13,7 +13,9 @@ from atlas_ai.strategies.inventory import base_inventory
 
 
 def historical_decision(trader,chosen,signals,window,regime,bias,snapshot,now,*,cache=None,namespace=None,higher_context=None):
-    cache={} if cache is None else cache
+    # A caller-provided cache is reusable only with an explicit frame namespace.
+    # Otherwise a new candle window could inherit a prior window's timing result.
+    cache={} if cache is None or namespace is None else cache
     seed=float(chosen.confidence)
     key=("chart",id(trader.settings),namespace,chosen.strategy,chosen.side,seed)
     if key not in cache:
@@ -31,9 +33,14 @@ def historical_decision(trader,chosen,signals,window,regime,bias,snapshot,now,*,
     with patch("atlas_ai.market_context._fresh_external_context_fields",return_value={}):
         context=build_context_snapshot(status)
     status["context_snapshot"]=context
+    from atlas_ai.analysis.entry_confirmation import resolve_retest_timing_context
+    strategies=getattr(trader,'strategies',None)
+    if strategies is None:
+        strategies=base_inventory(trader.settings.timeframe,top_down=bool(getattr(trader.settings,'top_down_confluence_enabled',False)))
+    timing_context,resolution=resolve_retest_timing_context(chosen,window,context,strategies)
     timing_key=("timing",*key[1:])
     if timing_key not in cache:
-        cache[timing_key]=trader._timing_discipline_snapshot(chosen,context,status)
+        cache[timing_key]=trader._timing_discipline_snapshot(chosen,timing_context,status)
     timing=cache[timing_key]
     safety=trader._volatility_safety_state(context_snapshot=context,regime=regime)
     adaptive,_=trader._dynamic_min_confidence(trader._min_conf_threshold(regime),{})

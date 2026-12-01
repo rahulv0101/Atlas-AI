@@ -1234,6 +1234,12 @@ function readinessBlockerSummary(status) {
   const readiness = (status || {}).execution_readiness || {};
   const primary = readiness.primary_blocker || {};
   if (!primary.code) return null;
+  const h1Gate = ((status || {}).higher_timeframe || {}).entry_gate || {};
+  if (String(primary.detail || "").startsWith("H1 direction required for M5")) {
+    return {headline:h1Gate.confirmation_state === "opposed" ? "H1/M5 direction conflict"
+      : h1Gate.confirmation_state === "unavailable" ? "H1 data unavailable" : "Waiting for H1 direction",
+      detail:primary.detail};
+  }
   if (String(primary.code).includes("max_open_trades") || String(primary.detail || "").toLowerCase().includes("max open trades reached")) {
     const positions = (status || {}).position_exposure || {};
     const known = positions.available === true;
@@ -2959,6 +2965,9 @@ function renderStatus(s, runtime) {
     setText("timing-setup-observation", setupObservation.next_condition
       ? `Research setup (no trading authority): ${setupObservation.next_condition} Alternatives passing timing and H1: ${setupReview.alternative_timing_and_H1_passes ?? 0}; remaining gates still apply.` : "");
     setText("decision-technical", view.message || "No message");
+    const sessionClocks = view.session_clock_comparison || {};
+    setText("session-clock-comparison", sessionClocks.labels_agree === false
+      ? `Timing profile: ${String(sessionClocks.timing_session).replaceAll("_", " ")}. Entry schedule: ${String(sessionClocks.execution_calendar_session).replaceAll("_", " ")}. These schedules differ; current checks remain active.` : "");
     gemini.textContent = compactGeminiNote(view.gemini_note);
     const updatedAt = view.updated_at ? new Date(view.updated_at).toLocaleString("en-ZA", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "-";
     const freshness = getFreshnessRuntime(view);

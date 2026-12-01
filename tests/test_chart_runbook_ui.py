@@ -30,6 +30,16 @@ def test_manual_positions_have_an_explicit_shared_limit_explanation():
     assert 'not autonomous Atlas trades' in result['detail']
 
 
+@pytest.mark.parametrize('state,expected',[('opposed','H1/M5 direction conflict'),('unavailable','H1 data unavailable')])
+def test_h1_blocker_heading_distinguishes_opposition_from_missing_data(state,expected):
+    helper=SOURCE[SOURCE.index('function readinessBlockerSummary('):SOURCE.index('function operatorDecisionSummary(')]
+    status={'execution_readiness':{'primary_blocker':{'code':'higher_timeframe_confluence',
+        'detail':'H1 direction required for M5 BUY: recorded result'}},
+        'higher_timeframe':{'entry_gate':{'confirmation_state':state}}}
+    result=run(helper+'\nprocess.stdout.write(JSON.stringify(readinessBlockerSummary('+json.dumps(status)+')));')
+    assert result['headline']==expected
+
+
 @pytest.mark.parametrize("used,minutes,expected", [(0, 0, "OK"), (8, 30, "BLOCKED"), (None, -1, "REVIEW")])
 def test_runbook_limits_and_zero_minute_warning(used, minutes, expected):
     helper = SOURCE[SOURCE.index("function renderPilotRunbook("):SOURCE.index("async function refreshOperatorPanels()")]

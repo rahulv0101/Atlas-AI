@@ -5078,6 +5078,15 @@ class AtlasTrader:
         from atlas_ai.decision_record import bind_record
         bind_record(status, getattr(self, "_decision_cycle", None))
         status["intraday_exit"] = dict(getattr(self, "_intraday_exit_status", {}) or {})
+        execution_session = status["intraday_exit"].get('session')
+        if status.get('session') and execution_session:
+            status['session_clock_comparison'] = {
+                'timing_session': status['session'], 'execution_calendar_session': execution_session,
+                'labels_agree': status['session'] == execution_session,
+                'execution_calendar_checked_at': status['intraday_exit'].get('checked_at'),
+                'timing_session_basis': 'legacy_fixed_UTC_hour_buckets',
+                'execution_session_basis': 'configured_timezone_aware_calendar',
+                'advisory_only': True, 'changes_entry_rules': False}
         exposure = dict(getattr(self, '_position_exposure', {}) or {})
         if exposure and exposure.get('decision_id') == status.get('decision_id'):
             status['position_exposure'] = exposure
@@ -5670,6 +5679,8 @@ class AtlasTrader:
         status["timing_discipline"] = self._timing_discipline_snapshot(chosen, timing_context, status)
         from atlas_ai.analysis.timing_setup import next_live_condition
         status["timing_discipline"]["next_condition"] = next_live_condition(status["timing_discipline"])
+        from atlas_ai.analysis.timing_readiness import from_gate
+        status["timing_readiness"] = from_gate(status["timing_readiness"], status["timing_discipline"])
         # A bounded observation only: never replaces chosen or modifies a gate.
         if top_down and self.settings.timeframe == "M5":
             try:
@@ -5801,12 +5812,12 @@ class AtlasTrader:
                 return status
 
         if top_down and chosen.side in {"buy","sell"}:
-            from atlas_ai.data.top_down import entry_gate
+            from atlas_ai.data.top_down import entry_gate, entry_gate_message
             confluence = entry_gate(higher_tf_context,chosen.side)
             status["higher_timeframe"]["entry_gate"] = confluence
             if not confluence["passed"]:
                 status["action"] = "blocked"
-                status["message"] = "H1 direction required for M5 " + chosen.side + "; H1=" + str(higher_tf_context.get("details", {}).get("H1", "unknown")) + "; required evidence unavailable or not confirming"
+                status["message"] = entry_gate_message(confluence)
                 self._log_status_event("risk",status)
                 self._publish_status(status)
                 return status

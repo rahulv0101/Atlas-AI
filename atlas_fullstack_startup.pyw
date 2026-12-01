@@ -202,6 +202,12 @@ def main() -> int:
         with observation_lock(ROOT / "storage/atlas_fullstack_startup.lock"):
             started_at = datetime.now(timezone.utc)
             result = _start()
+            # Logon recovery has its own per-user Startup shortcut, outside
+            # the sign-in task's ten-minute process lifetime limit.
+            if result == 0 and '--at-logon' not in sys.argv:
+                from atlas_ai.config.settings import load_settings
+                from tools.runtime_recovery import ensure_started
+                logging.info('Runtime recovery: %s', ensure_started(load_settings()))
             with contextlib.suppress(Exception):
                 from atlas_ai.startup_verification import record
                 record(ROOT / "storage", started_at, result, at_logon="--at-logon" in sys.argv)

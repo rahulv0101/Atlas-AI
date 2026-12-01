@@ -166,6 +166,8 @@ def run_full_shutdown(
     keep_mt5: bool = False,
 ) -> dict[str, Any]:
     config = config or load_atlas_wake_config()
+    from atlas_ai.runtime_recovery_control import set_paused
+    set_paused(config,True,'explicit_full_shutdown')
     setup_logging(config)
     logging.info(
         "Atlas sleep shutdown requested for run_id=%s keep_listener=%s keep_mt5=%s",

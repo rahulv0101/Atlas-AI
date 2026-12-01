@@ -32,7 +32,7 @@ def _metrics(value):
     return {key: value.get(key) for key in ("trades", "net_r", "mean_net_r", "profit_factor", "max_drawdown_r")}
 
 
-def load_research_progress(storage, *, now=None):
+def load_research_progress(storage, *, now=None, defer_startup=False):
     """No model activation, broker access, or writes; never conveys trade authority."""
     now = now or datetime.now(timezone.utc); storage = Path(storage)
     result = {"schema": "atlas_research_progress_v1", "checked_at": now.isoformat(),
@@ -40,7 +40,10 @@ def load_research_progress(storage, *, now=None):
               "profitability_proven": False, "errors": [],
               "boundary": "Research informs review; the trader retains its strategy, risk and execution gates."}
     try:
-        startup = verify_startup(storage)
+        if defer_startup:
+            from atlas_ai.analysis.startup_observation import warmup
+            startup = warmup.observe(storage,verify_startup)
+        else:startup = verify_startup(storage)
     except Exception:
         startup = {"state": "startup_receipt_unavailable", "verified": False}
     result["startup"] = {key: startup.get(key) for key in ("state", "verified")}

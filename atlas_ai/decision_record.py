@@ -63,7 +63,7 @@ def bind_record(status, cycle):
     status["current_execution"] = outcome
     for name in ("decision_trace", "decision_analysis", "context_snapshot", "decision_explanation",
                  "pre_trade_memo", "chart_features", "signal_generation", "higher_timeframe",
-                 "timing_discipline", "setup_hunter", "setup_quality_observation", "smc_composite",
+                 "timing_discipline", "timing_readiness", "session_clock_comparison", "entry_location_resolution", "setup_hunter", "setup_quality_observation", "smc_composite",
                  "market", "trader_cognition", "shadow_advice", "contextual_ranking", "conviction_adjustment", "timing_candidate_review",
                  "setup_quality_filter", "meta_model", "execution_gate"):
         if isinstance(status.get(name), dict):
@@ -117,7 +117,7 @@ def validate_record(status):
         errors.append("snapshot_hash_mismatch")
     if outcome.get("decision_id") != decision_id or ref.get("outcome_sha256") != digest(outcome):
         errors.append("outcome_mismatch")
-    for name in ("decision_analysis", "decision_trace", "context_snapshot", "timing_discipline", "higher_timeframe"):
+    for name in ("decision_analysis", "decision_trace", "context_snapshot", "timing_discipline", "timing_readiness", "session_clock_comparison", "entry_location_resolution", "higher_timeframe"):
         if status.get(name) and status[name].get("decision_ref") != ref:
             errors.append(name + "_reference_mismatch")
     try:

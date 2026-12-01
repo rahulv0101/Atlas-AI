@@ -516,6 +516,8 @@ def run_matched_backtest(
 
     payload = {
         "schema": "atlas_timing_discipline_matched_backtest_v1",
+        "full_live_policy_parity": False,
+        "scope": "Legacy M1 timing diagnostic; not validation of the deployed H1-direction/M5-entry pipeline.",
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "label": label,
         "window": {

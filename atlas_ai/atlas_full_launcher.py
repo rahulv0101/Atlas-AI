@@ -698,6 +698,8 @@ def _run_launch_cycle(config: AtlasWakeConfig, attempt_index: int = 1, max_attem
                 "failure_reason": command_validation.detail,
             },
         }
+    from atlas_ai.runtime_recovery_control import set_paused
+    set_paused(config,False,'validated_full_launch')
     mt5_start = _start_mt5_if_needed(config)
     mt5_health = _wait_for_mt5(config)
     if mt5_health.status != "healthy":
@@ -766,6 +768,8 @@ def run_backend_launch(config: AtlasWakeConfig | None = None) -> dict[str, Any]:
     reason = "invalid_launch_configuration"
     ok = False
     if validation.status != "failed":
+        from atlas_ai.runtime_recovery_control import set_paused
+        set_paused(config,False,'validated_backend_launch')
         started = _start_mt5_if_needed(config)
         ready = _wait_for_mt5(config)
         steps.extend([{"step": "mt5_launch", "result": started.__dict__},

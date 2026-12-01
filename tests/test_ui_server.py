@@ -1220,7 +1220,9 @@ def test_compact_status_includes_decision_panels_payload(tmp_path, monkeypatch):
                 "explanation_text": "No valid setup is confirmed yet.",
                 "reason_codes": ["no_clear_setup"],
             },
-            "timing_discipline": {"evidence_alignment": {"screen_bar_matches_current": None, "momentum_relation": "different"}},
+            "timing_discipline": {"next_condition":"Waiting for a closed-M5 retest.","evidence_alignment": {"screen_bar_matches_current": None, "momentum_relation": "different"}},
+            "timing_readiness": {"source":"authoritative_timing_discipline_result","gate_passed":False},
+            "entry_location_resolution": {"applied":False,"reason":"no_verified_strategy_retest"},
             "decision_trace": {
                 "schema": "atlas_decision_trace_v1",
                 "final_action": "hold",
@@ -1245,6 +1247,9 @@ def test_compact_status_includes_decision_panels_payload(tmp_path, monkeypatch):
 
     assert payload["decision_explanation"]["candidate_id"] == "candidate-1"
     assert payload["timing_discipline"]["evidence_alignment"]["screen_bar_matches_current"] is None
+    assert payload['timing_discipline']['next_condition']=='Waiting for a closed-M5 retest.'
+    assert payload['timing_readiness']['gate_passed'] is False
+    assert payload['entry_location_resolution']['applied'] is False
     assert payload["decision_trace"]["schema"] == "atlas_decision_trace_v1"
     assert payload["decision_trace"]["selected_candidate"]["strategy"] == "momentum_continuation"
     assert payload["decision_trace"]["signal"]["active"][0]["strategy"] == "ema_crossover"

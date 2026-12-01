@@ -17,7 +17,7 @@ from atlas_ai.learning.observation_checkpoint import observation_lock
 
 STATUS_FIELDS=("symbol","timeframe","updated_at","action","message","chosen","signals","signals_active","signal_generation",
     "regime","higher_timeframe","chart_features","market","market_data_clock","freshness_runtime",
-    "context_snapshot","visual_chart_read","setup_quality_observation","decision_analysis","timing_discipline","position_exposure",
+    "context_snapshot","visual_chart_read","setup_quality_observation","decision_analysis","timing_discipline","position_exposure","session_clock_comparison",
     "timing_readiness","timing_candidate_review","learning_critic","loss_to_win_playbook","winner_playbook","atlas_conviction",
     "confidence_diagnostics","min_confidence_threshold","min_confidence_threshold_raw","thresholds","drift",
     "contextual_ranking","risk","safety_layer","guarded_demo_auto_approval","execution","intraday_exit",

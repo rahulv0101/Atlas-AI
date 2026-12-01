@@ -32,6 +32,18 @@ def test_same_identity_snapshot_and_final_outcome_across_layers():
     assert bind_record(deepcopy(s), s["decision_snapshot"]) == s
 
 
+def test_timing_views_and_entry_resolution_share_the_scan_reference():
+    s=record()
+    for name in ('timing_readiness','session_clock_comparison','entry_location_resolution'):
+        s[name]={'available':True}
+    bind_record(s,s['decision_snapshot'])
+    assert validate_record(s)['verified']
+    for name in ('timing_readiness','session_clock_comparison','entry_location_resolution'):
+        assert s[name]['decision_ref']==s['decision_ref']
+    s['timing_readiness']['decision_ref']={}
+    assert 'timing_readiness_reference_mismatch' in validate_record(s)['errors']
+
+
 @pytest.mark.parametrize("action,execution,state", [
     ("paper", {"success": False}, "not_submitted"),
     ("blocked", {"request_id": "req-1", "success": False}, "blocked"),
